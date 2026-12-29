@@ -1,6 +1,6 @@
 # Building and checking Soma
 
-For viewing, open **Example Atlas.html** or **Soma.html**. For a personal report analysis use [your own AI](../START-HERE.md). This page is for contributors. Work in a clean copy without personal data, and keep output from real studies elsewhere.
+Open **Open Soma.html** to choose the whole-body example or the scan viewer. For a personal report analysis use [your own AI](../START-HERE.md). This page is for contributors. Work in a clean copy without personal data, and keep output from real studies elsewhere.
 
 ## AI atlas
 
@@ -66,6 +66,7 @@ Browser checks require Playwright Core with installed WebKit and Chromium binari
 ```sh
 npm install --no-save --package-lock=false playwright-core
 npx playwright-core install webkit chromium
+node tests/launch.cjs
 node tests/offline.cjs
 node tests/pose.cjs
 node tests/reader-worker.cjs

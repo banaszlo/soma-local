@@ -1,14 +1,12 @@
 # Your first manual MRI map
 
-For **AI analysis and report comparisons**, connect your own file-capable model using [Start here](../START-HERE.md). This page covers the separate standalone viewer.
+Double-click **Open Soma.html** in the unzipped folder. Choose **Open my MRI** to follow this guide. For a timeline of written reports, see [Build my own MRI atlas](../START-HERE.md).
 
 [Start here](../README.md) · [Optional prompts](PROMPTS.md) · [Advanced setup](BUILD.md)
 
 ## 1. Try it without any medical files
 
-Open **Soma.html** after extracting the download. The opening screen is an animated, illustrative body. Drag to rotate it, slide the handle vertically, open a marker and try the year controls. The measurements and closer views in this scene are invented.
-
-Select **Open my MRI → Try 3 sample studies**. This switches to the actual DICOM reader. The second sample is deliberately different. It is an artificial test object with the same background in all three studies and a bright insert that changes size. The studies are dated 4 May 2022, 2024 and 2026.
+Select **Try 3 sample studies**. The viewer opens three fictional MRI scans in DICOM, the file format used on imaging discs. The second sample is deliberately different. It is an artificial test object with the same background in all three studies and a bright insert that changes size. The studies are dated 4 May 2022, 2024 and 2026.
 
 1. In **3D**, drag to rotate. Try the slice slider, then turn **Slice plane** off and on. Scroll to zoom. Reset returns to the centre.
 2. In **Scans**, go to slice **25 / 48**. Look for a small round white shape left of centre. This is the insert. It has no medical meaning.
@@ -48,7 +46,7 @@ Choose **Compare** and select distinct studies. Use the menu above each image to
 
 | Symptom | Next step |
 | --- | --- |
-| Empty page or failed file access | Extract the download and open the top-level Soma.html in a desktop browser. Try the [Python launcher](../README.md#open-the-scan-viewer) if local file policies prevent it from running. |
+| Empty page or failed file access | Extract the download and open the top-level Soma.html in a desktop browser. If the browser still blocks it, try the optional launcher below. |
 | No supported images | Look for a DICOM folder. Images embedded in PDFs, screenshots and disc launchers cannot build a stack. |
 | Compressed or oversized study | See [Prepare one MRI exam locally](../tools/prepare/README.md). Open one resulting series ZIP at a time. The converted files still contain private information. |
 | 3D switches back to Scans | Use three or more regularly spaced slices with consistent position and orientation, and a browser with WebGL 2. A single image or irregular stack may support only 2D. |
@@ -56,6 +54,10 @@ Choose **Compare** and select distinct studies. Use the menu above each image to
 | One body part only | The body map remains a guide. A knee scan only provides knee images. |
 
 The browser supports selected uncompressed grayscale MR images. Enhanced multi-frame, colour, complex or compressed formats can be skipped. See [reader limits](../tools/reader/README.md).
+
+### Optional launcher for blocked files
+
+If you have Python installed, open a terminal in the extracted folder and run `python3 start.py` on macOS or Linux, or `py -3 start.py` on Windows. The launcher serves the scan viewer on this computer only. Press Ctrl+C to stop it.
 
 ## 6. Beyond a manual map
 

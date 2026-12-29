@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Open Soma</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f3;color:#172e35;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1240px,90%);min-height:100vh;margin:auto;display:flex;flex-direction:column;justify-content:center;padding:44px 0}
+header{display:flex;align-items:center;font-size:28px;letter-spacing:-.05em;font-weight:650;gap:8px}
+header svg{color:#008598}
+section{display:grid;grid-template-columns:minmax(350px,2fr) 3fr;gap:5%;align-items:center;margin:36px 0}
+h1{font-size:clamp(29px,3vw,40px);line-height:1.12;letter-spacing:-.045em;margin:0 0 24px;text-wrap:balance}
+nav{display:grid;gap:12px}
+a,summary,button{cursor:pointer;color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #009eb2;outline-offset:3px}
+.choice,details{display:block;border-radius:16px;background:white;border:1px solid #d5e0df}
+.choice,summary{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:18px 22px}
+.choice:first-child{background:#16343b;color:white;border-color:#16343b}
+.choice:hover,details:hover{border-color:#008598;box-shadow:0 4px 16px #16343b12}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.choice::after,summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+summary::after{transform:rotate(135deg)}
+details[open] summary::after{transform:rotate(-45deg)}
+strong{display:block;font-size:19px;letter-spacing:-.02em;font-weight:620}
+small{display:block;text-wrap:pretty;font-size:15px;color:#496269;margin-top:3px}
+.choice:first-child small{color:#d8ecee}
+figure{margin:0}
+figure a{display:block;border-radius:16px}
+img{display:block;width:100%;border-radius:16px;border:1px solid #d5e0df;box-shadow:0 12px 40px #172e3510}
+figcaption{font-size:12px;margin:12px 0 0;color:#52666b;text-align:center}
+footer{padding-top:18px;border-top:1px solid #d5e0df;color:#496269;font-size:14px}
+.instructions{padding:0 22px 18px;font-size:15px}
+p{margin:0 0 14px}
+textarea{width:100%;font:inherit;background:#f4f9f8;color:inherit;border:1px solid #d5e0df;border-radius:8px;padding:12px;resize:vertical}
+button{border:0;background:#007683;color:white;font:inherit;font-weight:600;padding:11px 18px;border-radius:24px;margin-top:8px}
+[role=status]{display:block;margin-top:6px;color:#006474}
+@media(max-width:850px){
+ main{max-width:570px;padding:22px 0}
+ section{grid-template-columns:100%;gap:24px;margin:24px 0}
+ .choice,summary{padding:15px 17px}
+ .instructions{padding:0 17px 18px}
+ h1{margin-bottom:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(-52 21 21)"/><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(52 21 21)"/><ellipse rx="9.5" ry="17.5" cx="21" cy="21"/></svg>
+ Soma
+</header>
+<section>
+ <div>
+  <h1>What would you like to do?</h1>
+  <nav aria-label="Get started">
+   <a class="choice" href="Example%20Atlas.html">
+    <span><strong>Explore the example</strong><small>Drag the slider from head to toe. Select <b>Liver</b> for a closer look in 3D.</small></span>
+   </a>
+   <a class="choice" href="Soma.html#viewer">
+    <span><strong>Open my MRI</strong><small>Choose <b>Folder</b> for a disc or <b>Files or ZIP</b> for a download. Images stay on this computer.</small></span>
+   </a>
+   <details>
+    <summary><span><strong>Compare my written reports</strong><small>Build a timeline with your own offline AI.</small></span></summary>
+    <div class="instructions">
+     <p>Use an AI assistant that can read files and run programs entirely on your computer. If you’re unsure, stick to the two options above.</p>
+     <p>Open the unzipped Soma folder in your assistant. Paste this message. Keep your records separate until you’ve checked that everything works offline.</p>
+     <textarea id="message" readonly rows="6" aria-label="Message for your offline AI">Read START-HERE.md in this folder. Help me build my private MRI atlas one step at a time. Before opening any records, check with me that the AI and its tools work entirely on my computer.</textarea>
+     <button id="copy" type="button">Copy message</button>
+     <span id="feedback" role="status"></span>
+    </div>
+   </details>
+  </nav>
+ </div>
+ <figure>
+  <a href="Example%20Atlas.html"><img src="docs/images/atlas.png" alt="Open the whole-body MRI example"></a>
+  <figcaption>Adapted Visible Human Project MRI. Courtesy of the U.S. National Library of Medicine.</figcaption>
+ </figure>
+</section>
+<footer>Keep scans and reports off GitHub and online chats. Soma is for exploration only. Ask your clinician about medical decisions.</footer>
+</main>
+<script>
+const message=document.querySelector('#message')
+const feedback=document.querySelector('#feedback')
+document.querySelector('#copy').addEventListener('click',async()=>{
+ try{
+  await navigator.clipboard.writeText(message.value)
+  feedback.textContent='Copied. Paste it into your offline assistant.'
+ }catch{
+  message.focus()
+  message.select()
+  feedback.textContent='Copy the selected message with Ctrl+C or ⌘C, or tap Copy.'
+ }
+})
+</script>
+</body>
+</html>
