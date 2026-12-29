@@ -26,4 +26,5 @@ for(const path of [...assets,'app.js','viewer.js','example.zip']){
 }
 await writeFile(to+'checksums.json',JSON.stringify(checksums,null,2)+'\n')
 await import('./tools/standalone.mjs')
+await import('./tools/atlas/bundle.mjs')
 console.log('Built Soma.html and the local viewer in dist/')

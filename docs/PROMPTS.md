@@ -1,4 +1,6 @@
-# Optional prompts for a coding assistant
+# Additional prompts for editing the project
+
+**To build a personal AI atlas, use the [main prompt](../START-HERE.md) first.** Your own model is required for analysis. The prompts below are separate exercises using only the artificial studies.
 
 The viewer runs without an AI account. These prompts are for learning or changing the code with the bundled fictional data. Keep the assistant in a clean checkout containing only the project. Disable access to personal folders. Never paste a scan, report, saved map, file path with a name, screenshot of a real study or raw diagnostic log into a hosted chat. Avoid giving an agent access to the folder where you store clinical records.
 

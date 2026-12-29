@@ -1,6 +1,18 @@
 # Building and checking Soma
 
-For viewing, simply open **Soma.html**. This page is for contributors. Work in a clean copy without personal data, and keep output from real studies elsewhere.
+For viewing, open **Example Atlas.html** or **Soma.html**. For a personal report analysis use [your own AI](../START-HERE.md). This page is for contributors. Work in a clean copy without personal data, and keep output from real studies elsewhere.
+
+## AI atlas
+
+The Node build also compiles src/atlas into tools/atlas/view.html. The Python builder fills the template with the selected previews, surfaces and verified citations. It never writes personal output into this project. Rehearse in a new folder outside the checkout using the [atlas setup](AI.md). Only use this fictional rehearsal to update Example Atlas.html. Never use an existing personal output. To test the pipeline with Python 3.12 and the atlas dependencies installed, run the following from the root.
+
+```sh
+python -B -m unittest discover -s tools/atlas -p 'test_*.py'
+python -B soma.py sample "../fresh-soma-example"
+node tests/atlas.cjs "../fresh-soma-example/Soma Atlas.html"
+```
+
+The last step uses the browser prerequisites below. Without an argument the test opens the committed synthetic example.
 
 ## Two builds from the same source
 

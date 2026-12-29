@@ -1,4 +1,6 @@
-# Your first MRI map
+# Your first manual MRI map
+
+For **AI analysis and report comparisons**, connect your own file-capable model using [Start here](../START-HERE.md). This page covers the separate standalone viewer.
 
 [Start here](../README.md) · [Optional prompts](PROMPTS.md) · [Advanced setup](BUILD.md)
 
@@ -46,7 +48,7 @@ Choose **Compare** and select distinct studies. Use the menu above each image to
 
 | Symptom | Next step |
 | --- | --- |
-| Empty page or failed file access | Extract the download and open the top-level Soma.html in a desktop browser. Try the [Python launcher](../README.md#start-in-a-minute) if local file policies prevent it from running. |
+| Empty page or failed file access | Extract the download and open the top-level Soma.html in a desktop browser. Try the [Python launcher](../README.md#open-the-scan-viewer) if local file policies prevent it from running. |
 | No supported images | Look for a DICOM folder. Images embedded in PDFs, screenshots and disc launchers cannot build a stack. |
 | Compressed or oversized study | See [Prepare one MRI exam locally](../tools/prepare/README.md). Open one resulting series ZIP at a time. The converted files still contain private information. |
 | 3D switches back to Scans | Use three or more regularly spaced slices with consistent position and orientation, and a browser with WebGL 2. A single image or irregular stack may support only 2D. |
@@ -57,4 +59,4 @@ The browser supports selected uncompressed grayscale MR images. Enhanced multi-f
 
 ## 6. Beyond a manual map
 
-A full personal reconstruction would require selecting compatible body regions, aligning overlapping scans in physical coordinates, separating anatomy from background and checking each organ surface against the slices. Report locations need reliable clinical references. This project provides the navigation, original images, single-series volume and a manual map. It does not supply an automatic clinical interpretation pipeline. The [prompt guide](PROMPTS.md) includes ideas for extending the code with artificial data first.
+The [AI workflow](AI.md) can assemble a separate personal atlas with scan-derived 3D surfaces, dated reports, cited summaries and matching image references. Precise organ outlines require additional masks. Check all links against your originals.

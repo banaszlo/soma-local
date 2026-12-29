@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Soma · MRI atlas</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(-52 21 21)"/><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(52 21 21)"/><ellipse rx="9.5" ry="17.5" cx="21" cy="21"/></svg>Soma<span>Atlas</span></div>
+ <div class="tabs"><button id="anatomy">3D &amp; slice</button><button id="compare">Compare</button></div>
+ <button id="review"></button>
+</header>
+<main>
+ <section class="study">
+  <div class="top">
+   <div><small id="status"></small><h1 id="heading"></h1></div>
+   <div id="timeline" aria-label="Scan timeline"></div>
+  </div>
+  <div class="panes">
+   <div class="panel" id="model">
+    <div class="toolbar"><b>Scan surface</b><button id="rotate">Pause</button></div>
+    <canvas id="surface" tabindex="0" aria-label="Drag to rotate. Use arrow keys to turn"></canvas>
+    <div id="noMesh" hidden></div>
+    <div class="controls"><div id="layers"></div><small>Approximate 3D · Drag to turn · Scroll to zoom</small></div>
+   </div>
+   <div id="earlier" class="panel preview" hidden></div>
+   <div id="current" class="panel preview"></div>
+  </div>
+  <p id="context"></p>
+ </section>
+ <aside>
+  <div class="title"><h2>Report review</h2><small id="total"></small></div>
+  <div id="topics"></div>
+  <article>
+   <small id="category"></small>
+   <h2 id="topic"></h2>
+   <p id="summary"></p>
+   <div id="evidence"></div>
+  </article>
+ </aside>
+</main>
+<footer><span id="disclosure"></span><span>Verify all links and summaries against the originals with a clinician.</span></footer>
+<template id="slice"><div class="toolbar"><select class="studyDate" aria-label="Exam date"></select><select class="series" aria-label="Series"></select></div>
+<div class="lightbox"><img alt="MRI preview"><small class="tag"></small></div>
+<div class="controls"><div class="row"><button class="prev" aria-label="Previous slice">−</button><input type="range" min="1" step="1" aria-label="Slice"><button class="next" aria-label="Next slice">+</button></div>
+<div class="row"><span class="counter"></span><button class="jump">Report slice</button></div></div></template>
+<dialog><div class="title"><h2>Coverage &amp; limits</h2><button id="close">Close</button></div><div id="details"></div></dialog>
+<script type="application/json" id="case">__SOMA_DATA__</script>
+<script type="module">/*APP*/</script>
+<!--NOTICES-->
+</body></html>

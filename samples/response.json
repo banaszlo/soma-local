@@ -1,0 +1,36 @@
+{
+  "series": ["S001", "S002", "S003"],
+  "findings": [
+    {
+      "title": "Round insert",
+      "region": "Head",
+      "summary": "The three reports give diameters of 10 mm, 18 mm and 26 mm. The latest report explicitly compares the last two measurements.",
+      "change": "reported_change",
+      "baseline": "R002",
+      "change_quote": "It has increased from 18 mm on 2024-05-04.",
+      "history": [
+        {"report":"R001","quote":"A round insert measures 10 mm in diameter (series 1, image 25).","series":"S001","slice":25},
+        {"report":"R002","quote":"The round insert measures 18 mm in diameter (series 1, image 25).","series":"S002","slice":25},
+        {"report":"R003","quote":"The round insert measures 26 mm in diameter (series 1, image 25).","series":"S003","slice":25}
+      ]
+    },
+    {
+      "title": "Dark band",
+      "region": "Head",
+      "summary": "Only the latest report describes a dark band. The earlier texts cannot establish when it appeared.",
+      "change": "single_report",
+      "history": [{"report":"R003","quote":"A new review of the test object mentions a dark band beside the insert for the first time."}]
+    },
+    {
+      "title": "Layered rim",
+      "region": "Head",
+      "summary": "The rim is mentioned in all three reports. No direct comparison is given.",
+      "change": "also_reported",
+      "history": [
+        {"report":"R001","quote":"The rim has a layered appearance."},
+        {"report":"R002","quote":"The rim has a layered appearance."},
+        {"report":"R003","quote":"The rim has a layered appearance."}
+      ]
+    }
+  ]
+}
