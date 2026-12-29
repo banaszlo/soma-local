@@ -1,29 +1,35 @@
 # Soma · Explore a whole-body MRI, then build your own atlas
 
-**Download the ZIP, extract it and open Example Atlas.html.** Drag the handle from head to feet. Select **Chest** or **Abdomen**, open the enlarged scan, then try **Compare**. The browser needs no installation, account or model for this tour.
+**Download the ZIP, extract it and open Example Atlas.html.** Drag the handle from head to feet. Choose **Liver** on the right, turn the organ and drag the handle. Follow the gold line on the MRI. Try **Isolate**, then **Open scan** and **Compare**. The browser needs no installation, account or model for this tour.
 
-![Soma showing a full body with a movable scan, a kidney level in the preview and navigation by region](docs/images/atlas.png)
+![Soma showing a full body with a movable scan, a kidney level in the preview and reconstructed organs](docs/images/atlas.png)
 
 *Courtesy of the U.S. National Library of Medicine. Adapted historical MRI from the [Visible Human Project](https://www.nlm.nih.gov/research/visible/visible_human.html). These images may not reflect the latest NLM data. No endorsement is implied.*
 
 ### What you're seeing
 
 - **294 levels, 588 images.** T1 and T2 show the same anatomy in different ways. This is one postmortem donor. Compare shows the two kinds of image side by side at the selected level. The archive has no follow-up visits to compare.
-- **The body is an illustrated map.** Rotate it and switch between Body, Organs, Skeleton and MRI. The small gold rings identify anatomical landmarks on selected images. Open a preview to see the image without markers. Parts of the face and pelvis are masked.
+- **Nine organ shapes come from this donor’s T1 MRI.** Explore the brain, both lungs, heart, liver, spleen, stomach and both kidneys. The local image model estimated the outlines. The 3D surfaces are smoothed. The gold contours on T1 let you check the estimates against the images.
+- **The body and skeleton are illustrated guides.** Rotate it and switch between Body, Organs, Skeleton and MRI. The small gold rings identify anatomical landmarks on selected images. Use **Show outline** to switch the contour on or off. Parts of the face and pelvis are masked.
 - **The cross-sections come from real MRI.** Some head images are original cross-sections. The remaining levels were reconstructed from front-facing slices at several scanner positions. The position on the illustration is approximate. [Data and processing](docs/CREDITS.md)
+
+![The liver in 3D with the matching T1 contour on the left](docs/images/liver.png)
+
+*Courtesy of the U.S. National Library of Medicine. Adapted for this demonstration. These estimates are for exploration only.*
 
 ## Build a private atlas from your own exams
 
-**[Copy the starter prompt](START-HERE.md)** · **[Whole-body instructions](docs/WHOLE-BODY.md)** · [Report analysis](docs/AI.md) · [Build and test](docs/BUILD.md)
+**[Copy the starter prompt](START-HERE.md)** · **[Whole-body instructions](docs/WHOLE-BODY.md)** · [Local organ model](docs/ORGANS.md) · [Report analysis](docs/AI.md) · [Build and test](docs/BUILD.md)
 
 **Bring your own local AI assistant for report analysis.** It needs access to local files and the ability to run Python. The model reads the reports and writes a comparison. The software assembles a private, offline page. No model or cloud service is included.
 
 1. Copy your MRI folders or ZIPs and dated reports into a separate private folder outside the project. DICOM is the imaging format on most MRI discs. Keep the originals unchanged.
 2. Give the assistant the starter prompt. Review **Coverage.html** together. It shows which image sequences could supply the slider. Choose one exam and check where each sequence begins and ends. A partial scan gives a partial sweep.
-3. Review the report citations and the proposed mapping. Have the assistant build **Soma Atlas.html**. The opening screen uses the same body controls as the tour. The right panel now shows your report timeline, with explicit changes separated from first mentions and repeated observations.
-4. Open a finding to verify the source text. An exact image link requires an unambiguous series and image reference in the report. With multiple dated exams, **Compare** lets you browse different dates side by side.
+3. Optional for 3D organs, use [TotalSegmentator locally](docs/ORGANS.md) before building. Review the suggested outlines on your own MRI and select the ones to include.
+4. Review the report citations and the proposed mapping. Have the assistant build **Soma Atlas.html**. The opening screen uses the same body controls as the tour. The right panel now shows your report timeline, with explicit changes separated from first mentions and repeated observations.
+5. Open a finding to verify the source text. An exact image link requires an unambiguous series and image reference in the report. With multiple dated exams, **Compare** lets you browse different dates side by side.
 
-**How close can it get?** The body slider needs a reviewed map of supported cross-sections. Without that map the body is a guide to report regions and the actual slices stay in Scans. The software can estimate a 3D surface from evenly spaced images. Personal organ models require separate checked outlines. It does not automatically align different exams, diagnose images or invent anatomy outside the scan.
+**How close can it get?** The body slider needs a reviewed map of supported cross-sections. Without that map the body is a guide to report regions and the actual slices stay in Scans. The software can estimate a 3D surface from evenly spaced images. Reviewed organs appear in Scans. Continuous, mapped axial series can also show them on the body. The optional MRI model runs on your computer without a paid service. A separate report assistant may have its own costs. It does not automatically align different exams, diagnose images or invent anatomy outside the scan.
 
 **Keep it private.** A desktop assistant can still transmit data to its provider. Use local tools and a fully local model for personal records. Keep all personal inputs, outputs, screenshots and generated HTML out of GitHub. Verify the source images and reports with a clinician for medical decisions.
 

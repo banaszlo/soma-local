@@ -143,3 +143,49 @@ footer{padding:10px 2vw;min-height:40px}
  footer{font-size:10px;padding:9px 14px;gap:2px}
  #back{padding:8px 10px}
 }
+#allBody{position:absolute;top:3.5%;left:3%;z-index:3;display:flex;align-items:center;gap:8px;background:#172e35;color:white;border:0;padding:12px 21px;font-size:15px;box-shadow:0 6px 16px #13283022}
+#allBody:hover{background:#007986}
+.focused .heading{top:calc(3.5% + 60px)}
+#organBar{display:flex;padding:5px;border-radius:28px;gap:3px;background:white;box-shadow:0 3px 14px #18384317}
+#organBar button{border:0;white-space:nowrap;font-size:13px;padding:8px 14px}
+#organBar button[aria-pressed=true]{background:var(--ink);color:white}
+#bodyLists{display:flex;gap:4px;margin:12px 7% 7px;border-bottom:1px solid var(--border)}
+#bodyLists button{flex:1;background:none;color:var(--muted);padding:10px 6px;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:14px}
+#bodyLists button[aria-pressed=true]{border-bottom-color:#00869b;color:var(--accent)}
+#organList{padding:0 5.5% 13px}
+#portrait.scoped #figure{mask-image:radial-gradient(ellipse 66% 64% at center,black 49%,transparent 99%)}
+#portrait.scoped:before{display:none}
+#toggleTrace{color:#fff;background:#1a3039;border:none}
+#toggleTrace[aria-pressed=true]{background:#087787}
+.radiogram svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#reader .row{flex-wrap:wrap}
+#organList .entryButton{gap:14px;padding:8px 7px}
+.organIcon{width:44px;height:44px;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px #371a1a1d)}
+#organInfo{color:var(--muted);font-size:12px;padding:0 7% 19px}
+#ruler.scoped:before{background:repeating-linear-gradient(#718d94 0 1px,transparent 1px 15px)}
+#ruler.scoped:after{background:repeating-linear-gradient(#738f96 0 1px,transparent 1px 75px)}
+#portrait.scoped{left:58%;width:61%}
+.focused #base{left:55%}
+@media(min-width:921px) and (max-height:940px){
+ #organList .entryButton{padding:5px 7px}
+ .organIcon{width:38px;height:38px}
+ #bodyLists{margin-top:5px}
+}
+@media(max-width:920px){
+ #organList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:0 3% 12px}
+ #bodyLists{margin:8px 3%}
+ #organInfo{padding:0 3% 12px}
+ #organList .entryButton{gap:7px;padding:7px 2px}
+ .organIcon{width:34px;height:34px}
+}
+@media(max-width:610px){
+ #allBody{font-size:12px;padding:7px 12px;top:12px}
+ .focused .heading{top:55px;left:4%}
+ .focused .heading p{max-width:170px}
+ .focused #tools{top:24%}
+ #portrait.scoped{left:53%;width:90%}
+ .focused #base{left:50%}
+ #organBar button{font-size:12px;padding:7px 10px}
+ .focused .mini{width:29%;max-width:115px}
+ .focused #landmark{font-size:9px}
+}

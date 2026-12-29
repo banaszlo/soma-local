@@ -17,6 +17,7 @@
 <div id="bodyPage">
  <section id="workspace">
   <div class="heading"><h1 id="pageTitle"></h1><p id="pageSubtitle"></p></div>
+  <button id="allBody" hidden><span data-glyph="back"></span>Full body</button>
   <div id="portrait">
    <canvas id="figure" tabindex="0" aria-label="Drag to rotate the illustrated body or use the arrow keys"></canvas>
    <div id="pins"></div>
@@ -38,18 +39,22 @@
    <button id="reset" aria-label="Reset camera" title="Reset camera" data-glyph="reset"></button>
   </div>
   <div id="base"><div id="modes"><button>Body</button><button>Organs</button><button>Skeleton</button><button>MRI</button></div>
+   <div id="organBar" hidden><button id="isolate">Isolate</button><button id="highlight">Show outline</button><button id="organScan">Open scan</button></div>
    <small>Drag to rotate · Slide the handle to scan</small>
   </div>
  </section>
  <aside id="regions">
   <div class="title"><h2 id="sideTitle"></h2><small id="count"></small></div>
   <div id="chooser"></div>
+  <div id="bodyLists" hidden><button id="showOrgans"></button><button id="showRegions"></button></div>
+  <div id="organList" hidden></div>
+  <p id="organInfo" hidden></p>
   <div id="regionList"></div>
   <div id="aboutBody"></div>
  </aside>
 </div>
 <section id="reader" hidden>
- <div class="row"><button id="back"><span data-glyph="back"></span>Full body</button><small id="which"></small></div>
+ <div class="row"><button id="back"><span data-glyph="back"></span>Full body</button><button id="toggleTrace" hidden></button><small id="which"></small></div>
  <div id="scanPanes"></div>
  <div id="transport"><button id="prev" aria-label="Previous image">−</button><input id="scrub" aria-label="MRI slice" type="range" min="0"><button id="next" aria-label="Next image">+</button></div>
  <p id="origin"></p>

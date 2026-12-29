@@ -14,7 +14,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from tools.atlas import overview, reports, scans, surfaces
+from tools.atlas import body_layers, overview, reports, scans, surfaces
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 170 * 1024 * 1024
@@ -142,10 +142,12 @@ def make_atlas(folder, request, stacks, answer, synthetic=False):
     warnings = list(request['warnings'])
     catalog = {s['id']:s for s in request['series']}
     data, size = [], 0
-    for s in stacks:
+    selected = [s for s in stacks if s['id'] in answer['series']]
+    grids = [dict(catalog[s['id']], affine=s['affine'], images=[None]*len(s['pixels'])) for s in selected]
+    levels = overview.load(folder,request['case_id'],grids)
+    organs = []
+    for s in selected:
         sid = s['id']
-        if sid not in answer['series']:
-            continue
         entry = dict(catalog[sid], images=[], surfaces=[], affine=None)
         for img in previews(s['pixels'], s['inverted']):
             size += len(img)
@@ -165,6 +167,13 @@ def make_atlas(folder, request, stacks, answer, synthetic=False):
                 if label == 'Signal boundary':
                     raise ValueError('Use a distinct label for each mask.')
                 entry['surfaces'].append(dict(label=label, **surfaces.mesh(s['pixels'],affine,mask)))
+                if levels and not synthetic:
+                    layer = body_layers.mapped(label, mask, entry, levels)
+                    if layer:
+                        organs.append(layer)
+                        size += len(encode(layer))
+                    else:
+                        warnings.append(sid+' · '+label+' is only available in Scans. Check the mapped range.')
         elif any(True for _ in outlines(folder, request['case_id'], s)):
             raise ValueError('An outline requires a regular series.')
         size += len(encode(entry['surfaces']))
@@ -174,8 +183,7 @@ def make_atlas(folder, request, stacks, answer, synthetic=False):
     used = {h['report'] for f in findings for h in f['history']}
     if len(used) < len(dates):
         warnings.append('Some supplied reports are not cited in the summary.')
-    levels = overview.load(folder,request['case_id'], data)
-    payload = dict(dates=dates, series=data, seriesCount=len(stacks), findings=findings, overview=levels,
+    payload = dict(organs=organs, dates=dates, series=data, seriesCount=len(stacks), findings=findings, overview=levels,
                    warnings=warnings, synthetic=synthetic)
     template = (ROOT/'tools/atlas/view.html').read_text(encoding='utf-8')
     if template.count('__SOMA_DATA__') != 1:

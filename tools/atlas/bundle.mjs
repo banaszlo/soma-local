@@ -16,7 +16,7 @@ const page=(await text('src/atlas/view.html')).replace('/*STYLE*/',()=>style)
 // Reuse only the reviewed NLM tour. Never build this example from a user's atlas.
 const reference='Example Atlas.html'
 const payload=(await text(reference)).split('id="case">')[1]?.split('</script>')[0]
-if(!payload||createHash('sha256').update(payload).digest('hex')!=='493e7e2f1b5e3d817660faaaef41a0b5aa823c3344d2c7269fd88fbaaceed7b8'){
+if(!payload||createHash('sha256').update(payload).digest('hex')!=='69db225bffb66459e4ddccdffc9db29efea197862f398aeae1dcdce04a7e071d'){
  throw Error('Restore the reviewed Visible Human example from the original download.')
 }
 await writeFile('tools/atlas/view.html',page)

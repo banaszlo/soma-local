@@ -40,6 +40,7 @@ tests/output/
 !docs/images/pins.png
 !docs/images/compare.png
 !docs/images/atlas.png
+!docs/images/liver.png
 __pycache__/
 .venv*/
 *.pyc
@@ -58,6 +59,9 @@ cache/
 nlm.json
 Soma Atlas.html
 Coverage.html
+Review.html
+proposals/
+nlm-organs.json
 masks/
 reports/
 !samples/reports/

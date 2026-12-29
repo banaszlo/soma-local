@@ -92,7 +92,7 @@ Check re-reads the sources. A changed input can invalidate the answer. Correct u
 
 ## What the 3D view represents
 
-The generator estimates a coarse signal boundary from a regularly spaced MRI stack and positions each section using the scan geometry. Noise, limited coverage, contrast and motion can all distort the surface. The Body tab uses an illustration for context. The Scans tab shows the available image data. The optional overview map is validated during build. It does not automatically identify or outline organs. The ordinary **Soma.html** body map is an illustration.
+The generator estimates a coarse signal boundary from a regularly spaced MRI stack and positions each section using the scan geometry. Noise, limited coverage, contrast and motion can all distort the surface. The Body tab uses an illustration for context. The Scans tab shows the available image data. The optional overview map is validated during build. For automatic organ outlines, run the [separate local MRI model](ORGANS.md) on selected series before building. Only import outlines you have checked. The atlas can also display these on the body when the map covers the full extent of the outline. The ordinary **Soma.html** body map is an illustration.
 
 Optional expert outlines use a binary NumPy array (uint8 or boolean, no pickle) on the **exact** original slice, row, column grid in request order. Place verified masks under `masks/<case_id>/S001--Label.npy` inside the case. Verify their orientation against the originals before use. A matching shape alone cannot prove registration. False outlines are misleading. Never import arbitrary files supplied by a stranger.
 

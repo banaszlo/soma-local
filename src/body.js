@@ -56,6 +56,7 @@ const fragment=`
          if(pt.y>965.+.00034*pt.x*pt.x)rgb*=.82;
          a=layer<1.5||layer>3.5?max(.59,1.-above*.44):.17;
        }
+       if(layer>4.5)a=.035+.11*depths;
      }
    }else if(layer<.5&&pt.y>cut)a*=rib>.5?.48:.73;
    else if(layer>0.5){
@@ -174,30 +175,93 @@ function section(){
  plane.rotation.x=-Math.PI/2;plane.renderOrder=100
  return plane
 }
-export async function createBody(canvas){
+function reconstruction(item){
+ const geo=new T.BufferGeometry()
+ const binary=(s,Type)=>new Type(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer)
+ const points=Float32Array.from(binary(item.points,Int16Array),v=>v/16)
+ geo.setAttribute('position',new T.BufferAttribute(points,3))
+ geo.setIndex(new T.BufferAttribute(binary(item.triangles,Uint16Array),1))
+ geo.computeVertexNormals();geo.computeBoundingBox()
+ const colors={liver:0x9e372b,spleen:0x823c57,heart:0xbc4341,brain:0xe49976,lung:0xd99186,kidney:0xb34830,stomach:0xda8070,gallbladder:0x478569,aorta:0xe45247,pancreas:0xe4a375}
+ const key=Object.keys(colors).find(k=>item.name.toLowerCase().includes(k))
+ const color=colors[key]||0xb96749
+ const mat=new T.ShaderMaterial({
+   transparent:true,side:T.DoubleSide,
+   uniforms:{tint:{value:new T.Color(color).convertLinearToSRGB()},strength:{value:1},cutY:{value:3000}},
+   vertexShader:vertex,fragmentShader:`
+    varying vec3 n;
+    varying vec3 pt;
+    uniform vec3 tint;
+    uniform float strength;
+    uniform float cutY;
+    void main(){
+      vec3 N=normalize(n);
+      if(!gl_FrontFacing)N=-N;
+      float diffuse=max(0.,dot(N,normalize(vec3(-.6,.8,.67))));
+      float edge=pow(1.-abs(N.z),2.2);
+      float spec=pow(max(0.,dot(N,normalize(vec3(-.35,.39,.91)))),36.);
+      float fill=max(0.,dot(N,normalize(vec3(.82,.43,-.35))));
+      vec3 rgb=tint*(.62+.51*diffuse+.25*fill)+vec3(.11,.08,.063)*diffuse;
+      rgb+=vec3(.25,.2,.17)*spec+vec3(.15,.16,.17)*edge;
+      float section=1.-smoothstep(.2,1.8,abs(pt.y-cutY));
+      rgb=mix(rgb,vec3(1.,.72,.23),section*.94);
+      gl_FragColor=vec4(rgb,strength);
+    }`
+ })
+ const obj=new T.Mesh(geo,mat)
+ obj.userData={item,lung:key==='lung'}
+ return obj
+}
+export async function createBody(canvas,organs=[]){
  const buffer=await asset('mannequin.bin')
  const renderer=new T.WebGLRenderer({canvas,alpha:true,preserveDrawingBuffer:true,antialias:true})
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,6400)
  sculpt(buffer,scene);skeleton(scene)
  const objects=scene.children.slice()
+ const models=organs.map(reconstruction)
+ for(const obj of models)scene.add(obj)
+ const pick=new T.Raycaster()
+ function hit(x,y){
+  pick.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera)
+  return pick.intersectObjects(models.filter(m=>m.visible),false)[0]?.object.userData.item
+ }
  const sheet=section();scene.add(sheet)
  let tex=null, prevW=0,prevH=0
- function draw({angle=0,level=0,scan,layer=0,width=820,zoom=1,center=900}={}){
+ function draw({angle=0,level=0,scan,layer=0,width=820,zoom=1,center=900,organ=null,sourceSeries,progress=0,isolated=false,highlight=false}={}){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return {sinus:[.5,.12],gall:[.44,.35],handle:[.72,.5]}
   if(w!==prevW||h!==prevH){
    prevW=w;prevH=h;renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(w,h,false)
   }
-  const tilt=layer?.046:.12,top=(layer?Math.max(967,363*h/w):1000)/zoom,half=top*w/h
+  const target=models.find(obj=>obj.userData.item===organ)
+  const tilt=target?.12:layer?.046:.12
+  const side=target?target.geometry.boundingBox.getSize(V()):null
+  const full=(layer?Math.max(967,363*h/w):1000)/zoom
+  const size=target?Math.max(side.y*.92,Math.hypot(side.x,side.z)*h/w*1.04,65)/zoom:full
+  const top=full+(size-full)*progress,half=top*w/h
+  const at=V(0,center,0)
+  if(target)at.lerp(target.geometry.boundingBox.getCenter(V()),progress)
   Object.assign(camera,{top,bottom:-top,left:-half,right:half});camera.updateProjectionMatrix()
-  camera.position.set(-Math.sin(angle)*3000,center+Math.tan(tilt)*3000,Math.cos(angle)*3000)
-  camera.lookAt(0,center,0);camera.updateMatrixWorld()
+  camera.position.set(-Math.sin(angle)*3000,Math.tan(tilt)*3000,Math.cos(angle)*3000).add(at)
+  camera.lookAt(at);camera.updateMatrixWorld()
   const y=1800*(1-level)
   sheet.visible=!!((layer||level>0)&&scan)
   for(const ob of objects){
    ob.material.uniforms.cut.value=sheet.visible?y:2000
    ob.material.uniforms.layer.value=layer
-   ob.visible=!layer||layer===1||ob.name==='skin'||layer===2&&ob.name==='organ'||layer===3&&ob.name==='bone'
+   const generic=ob.name==='organ'&&models.length
+   ob.visible=target?(!isolated&&ob.name==='skin'):!generic&&(!layer||layer===1||ob.name==='skin'||layer===2&&ob.name==='organ'||layer===3&&ob.name==='bone')
+   if(target)ob.material.uniforms.layer.value=5
+  }
+  for(const ob of models){
+   const selected=ob===target
+   const series=ob.userData.item.series
+   ob.visible=(!series||series===sourceSeries)&&(target?(selected||!isolated):layer===1||layer===2)
+   const alpha=target?(selected?1:.048):ob.userData.lung?.42:1
+   ob.material.depthWrite=alpha===1
+   ob.material.uniforms.strength.value=alpha
+   ob.material.uniforms.cutY.value=highlight&&selected?y:3000
+   ob.renderOrder=alpha===1?10:17
   }
   if(sheet.visible){
    if(tex?.image!==scan){
@@ -220,5 +284,25 @@ export async function createBody(canvas){
   handle[0]=.5+Math.min(.4,405/(2*half))
   return {sinus:project(-34,1656,78),gall:project(-65,1188,88),handle,project}
  }
- return {draw}
+ function thumbnail(item){
+  // Render the actual estimated surface into a small, isolated view.
+  const obj=models.find(m=>m.userData.item===item)
+  const scene2=new T.Scene(),copy=obj.clone()
+  copy.material=obj.material.clone();copy.material.uniforms.strength.value=1
+  copy.material.depthWrite=true
+  scene2.add(copy)
+  const bounds=obj.geometry.boundingBox,at=bounds.getCenter(V()),size=bounds.getSize(V())
+  const r=Math.max(size.y,Math.hypot(size.x,size.z)*.79)*.63
+  const side=Math.min(canvas.width,canvas.height)
+  if(!side)return ''
+  const eye=new T.OrthographicCamera(-r*canvas.width/side,r*canvas.width/side,r*canvas.height/side,-r*canvas.height/side,.1,6400)
+  eye.position.copy(at).add(V(-340,230,940));eye.lookAt(at)
+  renderer.render(scene2,eye)
+  const c=document.createElement('canvas');c.width=c.height=108
+  c.getContext('2d').drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,108,108)
+  copy.material.dispose()
+  renderer.render(scene,camera)
+  return c.toDataURL()
+ }
+ return {draw,hit,thumbnail}
 }

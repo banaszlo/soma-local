@@ -18,6 +18,15 @@ The last step uses the browser prerequisites below. Also run `node tests/atlas.c
 
 The normal build reuses only the checked image data embedded in **Example Atlas.html**. It checks the exact content before refreshing the interface. For a separate verification, create an empty scratch directory outside this project. Use the atlas Python environment. Run `python /path/to/tools/atlas/visible_human.py --fetch` there once to download public MRI images from the National Library of Medicine. Repeat without the flag to rebuild offline. Keep the unmasked cache outside the project. Compare the resulting nlm.json array with the overview array in the example's case script. Numerical and JPEG libraries can change bytes. Never substitute data from a private folder. [Attribution and processing](CREDITS.md)
 
+To reproduce the organ proposals, install the [separate model](ORGANS.md) once. Run the following in the same scratch folder that holds the verified public cache. Substitute absolute paths to both Python environments and the model files.
+
+```sh
+PYTHONPATH=/path/to/soma-local /path/to/soma-local/.venv/bin/python -m tools.atlas.nlm_organs \
+  --python /path/to/soma-model/bin/python --weights /path/to/soma-model/results
+```
+
+This writes **nlm-organs.json** for inspection. Check the orientation, every visible boundary and each join against the source before reusing a result. The ordinary build verifies the existing example and does not automatically import these files. Run the reference geometry checks with `python -m unittest tools.atlas.test_nlm_organs`.
+
 ## Two builds from the same source
 
 - `Soma.html` embeds all assets, fonts, notices and fictional data. The file edition reads local images directly, so it can work where browser workers are blocked for files. The page policy blocks network connections.

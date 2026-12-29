@@ -86,7 +86,9 @@ This maps 39 artificial test images. The first is slice 44 at level 0.02, the mi
 
 ## 4. Add a real organ layer
 
-A **mask** is a stack of zeros and ones matching the source images. A one marks a pixel inside the outline. The builder turns the mask into a 3D surface. A language model reading a report cannot determine that boundary.
+**Automatic option.** Follow [the local organ model guide](ORGANS.md) to propose outlines with TotalSegmentator, check them on the MRI and choose which ones to import. Return to step 5 when you have imported them.
+
+**Manual option.** A **mask** is a stack of zeros and ones matching the source images. A one marks a pixel inside the outline. The builder turns the mask into a 3D surface. A language model reading a report cannot determine that boundary.
 
 1. Open a selected series in a local image editor. In [3D Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html), choose that original volume as the source for a new segmentation. Create one segment per structure. Draw the boundary using Paint and Erase or review the result of a local model intended for that MRI sequence.
 2. Check the outline against the original slices from its first appearance through its last. Inspect the side and front views too. Correct spill into adjacent structures. Keep partial organs labelled as partial. Exclude an outline you cannot verify.

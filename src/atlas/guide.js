@@ -71,19 +71,126 @@ export function guide(data,callbacks={}){
  const src=(l,other=contrast)=>picture(reference?(other?l.image2:l.image):source(l).images[l.slice-1])
  const level=()=>state()?.level??.356
  const frameWidth=()=>state()?.width||480
+ let selected=null,prior=null,isolated=false,highlight=true,progress=0,flight=0
+ const organs=data.organs||[],items=new Map()
+ const sourceTitle=reference?'T1 MRI · AI outline':'Reviewed outline'
+ const selectedRange=()=>selected?Object.keys(selected.paths).map(Number):null
+ const setProgress=()=>{
+   cancelAnimationFrame(flight)
+   const start=performance.now()
+   const frame=now=>{
+     const x=reduced?1:clamp((now-start)/540,0,1)
+     progress=x*x*(3-2*x);render()
+     if(x<1)flight=requestAnimationFrame(frame)
+   }
+   frame(start)
+ }
+ function showList(on){
+   $('regionList').hidden=on
+   $('organList').hidden=!on
+   $('organInfo').hidden=!on
+   pressed($('showOrgans'),on);pressed($('showRegions'),!on)
+   if(!reference)$('chooser').hidden=on
+ }
+ function focusUI(){
+   const active=!!selected
+   $('organBar').hidden=$('allBody').hidden=!active
+   $('modes').hidden=pins.hidden=$('ticks').hidden=active
+   rule.classList.toggle('scoped',active)
+   $('portrait').classList.toggle('scoped',active)
+   $('workspace').classList.toggle('focused',active)
+   text($('pageTitle'),active?selected.name:prior.title)
+   text($('pageSubtitle'),active?(contrast?'T1 model · T2 preview':sourceTitle):prior.sub)
+   text(document.querySelector('#base small'),active?'Drag to rotate · Slide to explore this organ':prior.hint)
+   for(const [item,b] of items)pressed(b,item===selected)
+   if(active){
+     pressed($('isolate'),isolated);pressed($('highlight'),highlight&&!contrast)
+     $('highlight').disabled=!!contrast
+     text($('highlight'),contrast?'T1 outline only':'Show outline')
+   }
+   const range=selectedRange()
+   rule.setAttribute('aria-valuemin',range?range[0]+1:1)
+   rule.setAttribute('aria-valuemax',range?range.at(-1)+1:levels.length)
+ }
+ function openOrgan(item){
+   if(!selected)prior={index,angle,zoom,spin,title:$('pageTitle').textContent,sub:$('pageSubtitle').textContent,hint:document.querySelector('#base small').textContent}
+   stop();turn(false)
+   if(contrast)$('chooser').querySelector('.optionRow button').click()
+   const switching=!!selected
+   selected=item
+   const range=selectedRange()
+   zoom=1.16;angle=.29;isolated=false;highlight=true
+   showList(true)
+   focusUI()
+   index=range[Math.floor(range.length*.53)]
+   if(switching)progress=1
+   else setProgress()
+   update()
+   if(innerWidth<=920)$('workspace').scrollIntoView({block:'center'})
+ }
+ function leaveOrgan(restore=true){
+   if(!selected)return
+   cancelAnimationFrame(flight);stop();progress=0;selected=null
+   angle=prior.angle;zoom=prior.zoom
+   if(restore)index=prior.index
+   turn(prior.spin);focusUI();update()
+ }
+ function setupOrgans(){
+   if(!organs.length)return
+   $('bodyLists').hidden=false
+   text($('showRegions'),reference?'Regions':'Findings')
+   text($('showOrgans'),'Organs · '+organs.length)
+   $('showRegions').onclick=()=>{leaveOrgan();showList(false)}
+   $('showOrgans').onclick=()=>showList(true)
+   $('allBody').onclick=()=>leaveOrgan()
+   $('isolate').onclick=()=>{isolated=!isolated;pressed($('isolate'),isolated);render()}
+   $('highlight').onclick=()=>{highlight=!highlight;pressed($('highlight'),highlight&&!contrast);update()}
+   $('organScan').onclick=()=>visit()
+   for(const organ of organs){
+     const n=Object.keys(organ.paths).length
+     const b=option($('organList'),organ.name,(reference?'':organ.series+' · ')+n+' levels',null,()=>openOrgan(organ))
+     const img=document.createElement('img');img.className='organIcon';img.alt=''
+     b.prepend(img);items.set(organ,b)
+   }
+   text($('organInfo'),reference?'3D shapes estimated from this T1 scan. Select an organ to check its outline on the MRI.':'These shapes use the outlines you supplied. The body map shows approximate positions.')
+   showList(reference)
+   document.addEventListener('keydown',e=>{
+     if(e.key==='Escape'&&selected&&page==='body'&&!document.querySelector('dialog').open)leaveOrgan()
+   })
+ }
+ function trace(paths,w,h){
+   if(!paths)return
+   miniCtx.save()
+   miniCtx.translate((360-w)/2,(360-h)/2)
+   miniCtx.scale(w/256,h/256);miniCtx.lineJoin='round'
+   miniCtx.beginPath()
+   for(const pp of paths){
+     if(pp.length<8)continue
+     miniCtx.moveTo(pp[0],pp[1])
+     for(let i=2;i<pp.length;i+=2)miniCtx.lineTo(pp[i],pp[i+1])
+     miniCtx.closePath()
+   }
+   miniCtx.fillStyle='rgba(255,185,35,.12)';miniCtx.fill('evenodd')
+   miniCtx.lineWidth=2.3;miniCtx.strokeStyle='#1917079e';miniCtx.stroke()
+   miniCtx.lineWidth=1.36;miniCtx.strokeStyle='#ffcb53';miniCtx.stroke()
+   miniCtx.restore()
+ }
  function render(){
    if(!body||page!=='body')return
    const middle=900+(900-level()*1800)*(1-1/zoom)
-   const {project,handle}=body.draw({angle,level:level(),scan:ready?plane:null,width:frameWidth(),layer:mode,zoom,center:middle})
+   const {project,handle}=body.draw({angle,level:level(),scan:ready&&!selected?plane:null,width:frameWidth(),layer:mode,zoom,center:middle,
+     organ:selected,sourceSeries:state()?.series,isolated,progress,highlight:highlight&&!contrast&&!!selected?.paths[index]})
    if(!project)return
    const w=canvas.clientWidth,h=canvas.clientHeight
-   const span=(project(0,0,0)[1]-project(0,1800,0)[1])/zoom
+   const span=selected?.78:(project(0,0,0)[1]-project(0,1800,0)[1])/zoom
    const start=(1-span)/2,end=1-start
-   const x=Math.min(w-25,w/2+Math.min(w*.41,Math.max(123,h*.235*zoom)))
+   const x=Math.min(w-25,w/2+Math.min(w*.41,Math.max(123,h*(selected?.362:.235*zoom))))
    rule.style.top=start*h+'px';rule.style.height=(end-start)*h+'px';rule.style.left=x+'px'
    rule.style.bottom='auto'
    const from=w*.5+h*.067*zoom
    Object.assign(leader.style,{top:handle[1]*h+'px',left:from+'px',width:Math.max(0,x-from)+'px'})
+   leader.hidden=!available||!!selected
+   if(selected)return
    for(const {pin,pt} of marks){
      const [a,b]=project(pt[0],1800*(1-pt[1]),pt[2])
      pin.style.left=a*100+'%';pin.style.top=b*100+'%'
@@ -99,9 +206,10 @@ export function guide(data,callbacks={}){
    cancelAnimationFrame(tick);spin=on;pressed($('auto'),spin)
    if(spin&&page==='body')tick=requestAnimationFrame(animate)
  }
- function magnify(x){zoom=clamp(x,1,3.8);render()}
+ function magnify(x){zoom=clamp(x,selected?.65:1,selected?2.45:3.8);render()}
  function setMode(i){
    mode=i
+   if(i===2&&organs.length)showList(true)
    Array.from($('modes').children).forEach((b,j)=>pressed(b,i===j+1))
    render()
  }
@@ -123,9 +231,12 @@ export function guide(data,callbacks={}){
    for(const {pin,key} of marks)pressed(pin,key===hit)
    for(const [key,b] of buttons)pressed(b,key===hit)
    $('scrub').value=index
-   text($('region'),l.region)
+   text($('region'),selected?selected.name:l.region)
    text($('level'),reference?(index+1)+' / '+levels.length:l.series+' · Slice '+l.slice)
-   grip.style.top=l.level*100+'%'
+   const range=selectedRange()
+   const q=range?range.indexOf(index)/Math.max(1,range.length-1):l.level
+   grip.style.top=q*100+'%'
+   if(selected)focusUI()
    rule.setAttribute('aria-valuenow',index+1)
    rule.setAttribute('aria-valuetext',l.region+', '+(index+1)+' of '+levels.length)
    const img=new Image()
@@ -140,7 +251,8 @@ export function guide(data,callbacks={}){
      const w=360*Math.min(1,ratio),h=360*Math.min(1,1/ratio)
      miniCtx.drawImage(plane,(360-w)/2,(360-h)/2,w,h)
      const label=reference&&landmarks[l.region]
-     const show=!!label&&index===label[0]
+     const outline=selected&&!contrast&&highlight&&selected.paths[index]
+     const show=!selected&&!!label&&index===label[0]
      $('landmark').hidden=!show
      if(show){
        text($('landmark'),label[1])
@@ -150,12 +262,22 @@ export function guide(data,callbacks={}){
          miniCtx.lineWidth=4;miniCtx.strokeStyle='#ffbf39';miniCtx.stroke()
        }
      }
+     if(outline){
+       trace(outline,w,h);text($('landmark'),'Outline');$('landmark').hidden=false
+     }
      ready=true;render()
    }
    img.src=src(l)
    if(page==='scan'||page==='compare')showImages()
  }
- function move(i){index=clamp(i,0,levels.length-1);update()}
+ function move(i){
+   const range=selectedRange()
+   if(range&&(!selected.paths[i])){
+     if(page!=='body')leaveOrgan(false)
+     else i=range.reduce((a,b)=>Math.abs(b-i)<Math.abs(a-i)?b:a)
+   }
+   index=clamp(i,0,levels.length-1);update()
+ }
  function markTopic(f){
    focus=f
    for(const {pin,key} of marks)pressed(pin,key===focus)
@@ -175,6 +297,23 @@ export function guide(data,callbacks={}){
      img.alt=l.region+' · '+(c?'T2':'T1');img.src=src(l,c)
      text(box.querySelector('span')||add(box,'span'),(c?'T2':'T1')+'  ·  '+l.region)
    }
+   const paths=selected?.paths[index]
+   $('toggleTrace').hidden=!paths||page==='scan'&&!!contrast
+   if(paths){
+     text($('toggleTrace'),(highlight?'Hide':'Show')+' T1 outline · '+selected.name)
+     pressed($('toggleTrace'),highlight)
+   }
+   for(const node of boxes.querySelectorAll('svg'))node.remove()
+   if(paths&&highlight&&!$('toggleTrace').hidden){
+     const ns='http://www.w3.org/2000/svg'
+     const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+     svg.setAttribute('viewBox','0 0 256 256')
+     path.setAttribute('d',paths.filter(pts=>pts.length>=8).map(pts=>'M'+pts.join(' ')+'Z').join(' '))
+     path.setAttribute('stroke','#ffca50');path.setAttribute('stroke-width','.8')
+     path.setAttribute('fill','#ffc45419');path.setAttribute('fill-rule','evenodd')
+     svg.append(path);boxes.firstChild.append(svg)
+   }
+   text($('back').lastChild,selected?'Organ view':'Full body')
    text($('which'),l.region+'  ·  '+(index+1)+' / '+levels.length)
    text($('origin'),l.source+(page==='compare'?' · Same donor and level, two contrasts. No time interval.':''))
  }
@@ -192,7 +331,7 @@ export function guide(data,callbacks={}){
  }
  function visit(compare=false){
    if(reference)enter(compare?'compare':'scan')
-   else{enter('detail');callbacks.open(compare,focus,state())}
+   else{enter('detail');callbacks.open(compare,selected?null:focus,state())}
  }
  function chooseReference(){
    text($('pageTitle'),'Whole-body MRI')
@@ -214,7 +353,7 @@ export function guide(data,callbacks={}){
      add(list,'div',group).className='group'
      for(const name of keys){
        const pt=regions[name],i=target(name)
-       const fn=()=>jump(i)
+       const fn=()=>{leaveOrgan();jump(i)}
        marker(name,pt,fn,name)
        const amount=levels.filter(l=>l.region===name||name==='Lower legs'&&l.region==='Ankles').length
        const label=landmarks[name]?.[1]
@@ -227,7 +366,7 @@ export function guide(data,callbacks={}){
    add(about,'p','Connect your AI to compare dated reports and link your scans.')
    button(about,'How to get started  →',()=>info(true))
    text($('review'),'Study notes')
-   text($('disclosure'),'Real MRI · Illustrated body · Adapted historical data')
+   text($('disclosure'),'T1 organ estimates · Illustrated body & bones · Adapted MRI')
    text($('credit'),'Courtesy of the U.S. National Library of Medicine')
    $('review').onclick=()=>info(false)
  }
@@ -237,11 +376,13 @@ export function guide(data,callbacks={}){
    for(const t of how?[
      'Download the project and open START-HERE.md. Copy its prompt into a local AI assistant that can read files and run Python.',
      'Keep your scans and dated radiology reports in a private folder outside the project. Build your MRI overview with the coverage checks in docs/WHOLE-BODY.md.',
+     'To add organ shapes, follow docs/ORGANS.md. The optional local model proposes outlines for you to review.',
      'Your assistant compares written reports. Check every quotation and linked image. A whole-body sweep needs verified images from each region.']
     :[
      'Courtesy of the U.S. National Library of Medicine. Visible Human Project, male donor. These are historical postmortem MRI images, adapted for education. They may not reflect the latest NLM data. No endorsement is implied.',
      'T1 and T2 are two contrasts from one donor. Compare shows the same level with each contrast. There is no clinical history or diagnosis in this example.',
-     'The body, organs, bones and markers are illustrations for navigation. Gold rings point to anatomical landmarks. Open the preview for an unmarked image. The preview uses real axial images and cross-sections reconstructed from coronal images. Locations on the body are approximate. Some areas are masked for privacy.',
+     'TotalSegmentator estimated the organ boundaries on T1 MRI. The 3D surfaces are smoothed. The gold contours follow the original labels on T1 only. Hide the outline for a clean image. The model can miss tissue or include surrounding structures.',
+     'The body, skeleton and blue markers are illustrations for navigation. Gold rings indicate example landmarks. The tour combines original head slices with cross-sections reconstructed from coronal images. Positions on the illustration are approximate. Some areas are masked for privacy.',
      'This file is for exploration. Use original scans and medical advice for health decisions.'
     ])add(el,'p',t)
    if(!how){
@@ -315,15 +456,17 @@ export function guide(data,callbacks={}){
  $('anatomy').onclick=()=>visit()
  $('compare').onclick=()=>visit(true)
  $('enlarge').onclick=()=>visit()
+ $('toggleTrace').onclick=()=>{highlight=!highlight;update()}
  $('auto').onclick=()=>turn(!spin)
  $('reset').onclick=()=>{angle=.1;turn(false);magnify(1)}
  $('closer').onclick=()=>magnify(zoom*1.25)
  $('further').onclick=()=>magnify(zoom/1.25)
  $('play').onclick=()=>{
    if(playId)return stop()
-   if(index===levels.length-1)move(0)
+   const range=selectedRange()
+   if(index===(range?.at(-1)??levels.length-1))move(range?.[0]??0)
    icon($('play'),'pause');$('play').setAttribute('aria-label','Pause slice sweep')
-   playId=setInterval(()=>index===levels.length-1?stop():move(index+1),95)
+   playId=setInterval(()=>index===(range?.at(-1)??levels.length-1)?stop():move(range?range[range.indexOf(index)+1]:index+1),range?270:95)
  }
  ;[...$('modes').children].forEach((b,j)=>b.onclick=()=>setMode(j+1))
  $('scrub').max=levels.length-1
@@ -332,15 +475,25 @@ export function guide(data,callbacks={}){
  rule.setAttribute('aria-valuemin',1);rule.setAttribute('aria-valuemax',levels.length)
  const slide=e=>{
    const box=rule.getBoundingClientRect()
-   move(nearest(levels,(e.clientY-box.top)/box.height))
+   const fraction=clamp((e.clientY-box.top)/box.height,0,1)
+   const items=selectedRange()
+   move(items?items[Math.round(fraction*(items.length-1))]:nearest(levels,fraction))
  }
  rule.onpointerdown=e=>{stop();rule.setPointerCapture(e.pointerId);slide(e)}
  rule.onpointermove=e=>{if(rule.hasPointerCapture(e.pointerId))slide(e)}
  rule.onkeydown=e=>{
-   const key={Home:0,End:levels.length-1,ArrowUp:index-1,ArrowDown:index+1,PageUp:index-10,PageDown:index+10}[e.key]
-   if(key!==undefined){e.preventDefault();stop();move(key)}
+   const range=selectedRange(),pos=range?range.indexOf(index):index,max=(range||levels).length-1
+   const key={Home:0,End:max,ArrowUp:pos-1,ArrowDown:pos+1,PageUp:pos-10,PageDown:pos+10}[e.key]
+   if(key!==undefined){e.preventDefault();stop();move(range?range[clamp(key,0,max)]:key)}
  }
- canvas.onpointerdown=e=>{turn(false);drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
+ let first=0
+ canvas.onpointerdown=e=>{turn(false);first=drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointerup=e=>{
+   if(!body||selected||Math.abs(e.clientX-first)>4)return
+   const b=canvas.getBoundingClientRect()
+   const item=body.hit((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)
+   if(item)openOrgan(item)
+ }
  canvas.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.009;drag=e.clientX;render()}}
  canvas.onlostpointercapture=()=>drag=null
  canvas.onkeydown=e=>{
@@ -355,9 +508,15 @@ export function guide(data,callbacks={}){
    text(document.querySelector('#base small'),'Drag to rotate · Open Scans to view images')
    $('modes').lastElementChild.hidden=true
  }
+ setupOrgans()
  setMode(1);stop();enter('body');update()
  new ResizeObserver(render).observe(canvas)
- createBody(canvas).then(b=>{body=b;render();document.body.dataset.ready='yes'}).catch(()=>{
+ createBody(canvas,organs).then(b=>{
+   body=b;render();document.body.dataset.ready='yes'
+   for(const [item,node] of items)node.querySelector('.organIcon').src=b.thumbnail(item)
+ }).catch(error=>{
+   console.error(error)
+   if(organs.length)showList(false);$('bodyLists').hidden=true
    turn(false);$('unsupported').hidden=false
    rule.hidden=leader.hidden=$('tools').hidden=$('base').hidden=pins.hidden=true
  })
