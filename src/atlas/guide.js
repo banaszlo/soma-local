@@ -177,9 +177,10 @@ export function guide(data,callbacks={}){
  }
  function render(){
    if(!body||page!=='body')return
-   const middle=900+(900-level()*1800)*(1-1/zoom)
-   const {project,handle}=body.draw({angle,level:level(),scan:ready&&!selected?plane:null,width:frameWidth(),layer:mode,zoom,center:middle,
-     organ:selected,sourceSeries:state()?.series,isolated,progress,highlight:highlight&&!contrast&&!!selected?.paths[index]})
+   const height=ready&&!selected?plane.level:level()
+   const middle=900+(900-height*1800)*(1-1/zoom)
+   const {project,handle}=body.draw({angle,level:height,scan:ready&&!selected?plane:null,width:frameWidth(),layer:mode,zoom,center:middle,
+     organ:selected,reference,sourceSeries:state()?.series,isolated,progress,highlight:highlight&&!contrast&&!!selected?.paths[index]})
    if(!project)return
    const w=canvas.clientWidth,h=canvas.clientHeight
    const span=selected?.78:(project(0,0,0)[1]-project(0,1800,0)[1])/zoom
@@ -191,10 +192,15 @@ export function guide(data,callbacks={}){
    Object.assign(leader.style,{top:handle[1]*h+'px',left:from+'px',width:Math.max(0,x-from)+'px'})
    leader.hidden=!available||!!selected
    if(selected)return
+   const placed=[]
    for(const {pin,pt} of marks){
      const [a,b]=project(pt[0],1800*(1-pt[1]),pt[2])
      pin.style.left=a*100+'%';pin.style.top=b*100+'%'
-     pin.hidden=a<.025||a>.975||b<0||b>1
+     const profile=Math.abs(Math.sin(angle))
+     const behindArm=reference&&pt[1]>.32&&pt[1]<.69&&profile>.9
+     const overlap=placed.some(([x,y])=>Math.hypot((a-x)*w,(b-y)*h)<21)
+     pin.hidden=a<.025||a>.975||b<0||b>1||overlap||behindArm||available&&Math.abs(b-handle[1])*h<Math.max(20,h*.033)
+     if(!pin.hidden)placed.push([a,b])
    }
  }
  function animate(now){
@@ -247,6 +253,12 @@ export function guide(data,callbacks={}){
      plane.width=img.width;plane.height=Math.max(1,Math.round(img.width/ratio))
      ctx.drawImage(img,0,0,plane.width,plane.height)
      plane.revision=id
+     plane.level=l.level
+     if(reference){
+       plane.station=+l.source.match(/station (\d+)/)?.[1]||1
+       plane.masked=l.source.includes('privacy mask')
+       $('partial').hidden=!plane.masked
+     }
      miniCtx.fillStyle='#000';miniCtx.fillRect(0,0,360,360)
      const w=360*Math.min(1,ratio),h=360*Math.min(1,1/ratio)
      miniCtx.drawImage(plane,(360-w)/2,(360-h)/2,w,h)
@@ -366,7 +378,7 @@ export function guide(data,callbacks={}){
    add(about,'p','Connect your AI to compare dated reports and link your scans.')
    button(about,'How to get started  →',()=>info(true))
    text($('review'),'Study notes')
-   text($('disclosure'),'T1 organ estimates · Illustrated body & bones · Adapted MRI')
+   text($('disclosure'),'T1 organ estimates · Illustrated body & bones · Cropped MRI on model')
    text($('credit'),'Courtesy of the U.S. National Library of Medicine')
    $('review').onclick=()=>info(false)
  }
@@ -382,7 +394,7 @@ export function guide(data,callbacks={}){
      'Courtesy of the U.S. National Library of Medicine. Visible Human Project, male donor. These are historical postmortem MRI images, adapted for education. They may not reflect the latest NLM data. No endorsement is implied.',
      'T1 and T2 are two contrasts from one donor. Compare shows the same level with each contrast. There is no clinical history or diagnosis in this example.',
      'TotalSegmentator estimated the organ boundaries on T1 MRI. The 3D surfaces are smoothed. The gold contours follow the original labels on T1 only. Hide the outline for a clean image. The model can miss tissue or include surrounding structures.',
-     'The body, skeleton and blue markers are illustrations for navigation. Gold rings indicate example landmarks. The tour combines original head slices with cross-sections reconstructed from coronal images. Positions on the illustration are approximate. Some areas are masked for privacy.',
+     'The body, skeleton and blue markers are illustrations for navigation. Gold rings indicate example landmarks. The tour combines original head slices with cross-sections reconstructed from coronal images. The 3D slice is cropped to the illustrated outline. Its position is approximate. Open Scans for the full frame. Hatching on the model marks areas hidden for privacy.',
      'This file is for exploration. Use original scans and medical advice for health decisions.'
     ])add(el,'p',t)
    if(!how){

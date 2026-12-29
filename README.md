@@ -1,6 +1,6 @@
 # Soma · Explore a whole-body MRI, then build your own atlas
 
-**Download the ZIP, extract it and open Example Atlas.html.** Drag the handle from head to feet. Choose **Liver** on the right, turn the organ and drag the handle. Follow the gold line on the MRI. Try **Isolate**, then **Open scan** and **Compare**. The browser needs no installation, account or model for this tour.
+**Download the ZIP, extract it and open Example Atlas.html.** Drag the handle from head to feet. Choose **Liver** in the organ list, turn the organ and drag the handle. Follow the gold line on the MRI. Try **Isolate**, then **Open scan** and **Compare**. The browser needs no installation, account or model for this tour.
 
 ![Soma showing a full body with a movable scan, a kidney level in the preview and reconstructed organs](docs/images/atlas.png)
 
@@ -11,7 +11,7 @@
 - **294 levels, 588 images.** T1 and T2 show the same anatomy in different ways. This is one postmortem donor. Compare shows the two kinds of image side by side at the selected level. The archive has no follow-up visits to compare.
 - **Nine organ shapes come from this donor’s T1 MRI.** Explore the brain, both lungs, heart, liver, spleen, stomach and both kidneys. The local image model estimated the outlines. The 3D surfaces are smoothed. The gold contours on T1 let you check the estimates against the images.
 - **The body and skeleton are illustrated guides.** Rotate it and switch between Body, Organs, Skeleton and MRI. The small gold rings identify anatomical landmarks on selected images. Use **Show outline** to switch the contour on or off. Parts of the face and pelvis are masked.
-- **The cross-sections come from real MRI.** Some head images are original cross-sections. The remaining levels were reconstructed from front-facing slices at several scanner positions. The position on the illustration is approximate. [Data and processing](docs/CREDITS.md)
+- **The cross-sections come from real MRI.** Some head images are original cross-sections. The remaining levels were reconstructed from front-facing slices at several scanner positions. The 3D view crops the image to the illustrated outline. Its placement is approximate. Open **Scans** to see the entire available frame. [Data and processing](docs/CREDITS.md)
 
 ![The liver in 3D with the matching T1 contour on the left](docs/images/liver.png)
 

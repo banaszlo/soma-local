@@ -27,7 +27,7 @@ header{height:64px;padding:0 2.3vw;z-index:3}
 #pins button{position:absolute;border-radius:100%;height:14px;width:14px;padding:0;background:#00bdd6;border:2px solid white;box-shadow:0 0 0 1px #16445d56,0 1px 5px #003d4b52;transform:translate(-50%,-50%);z-index:1}
 #pins button:before{content:'';position:absolute;inset:-7px}
 #pins button[aria-pressed=true]{background:#efa820;box-shadow:0 0 0 2px #293134,0 0 0 5px #ffffff75;z-index:2}
-#pins button:hover:after,#pins button:focus-visible:after{content:attr(aria-label);position:absolute;white-space:nowrap;top:50%;transform:translateY(-50%);left:20px;padding:5px 10px;background:white;color:var(--ink);box-shadow:0 4px 12px #22414e20;border-radius:8px}
+#pins button:focus-visible:after{content:attr(aria-label);position:absolute;white-space:nowrap;top:50%;transform:translateY(-50%);left:20px;padding:5px 10px;background:white;color:var(--ink);box-shadow:0 4px 12px #22414e20;border-radius:8px}
 .mini{position:absolute;left:3%;top:51%;transform:translateY(-50%);width:clamp(174px,19.5vw,356px);background:white;border:1px solid #172e3508;border-radius:19px;box-shadow:0 8px 26px #16262c0d,0 1px 3px #16262c0d;padding:6px;max-width:28%}
 #enlarge{display:block;padding:0;position:relative;overflow:hidden;width:100%;aspect-ratio:1;border:0;background:#010405;border-radius:14px}
 #enlarge i{position:absolute;right:9px;top:9px;border-radius:50%;padding:7px;color:white;background:#1a3038bf}
@@ -38,6 +38,8 @@ header{height:64px;padding:0 2.3vw;z-index:3}
 .miniBar b,.miniBar small{display:block}
 .miniBar b{font-size:14px;letter-spacing:-.02em}
 .miniBar small{font-variant-numeric:tabular-nums}
+#partial{font-size:11px;color:#46616a;margin-top:3px}
+@media(max-width:610px){#partial{font-size:9px;line-height:1.2}}
 #play{padding:9px;border:0;background:#edf5f5}
 #tools{position:absolute;right:3.2%;top:50%;transform:translateY(-50%);display:grid;padding:4px;gap:3px;background:white;box-shadow:0 4px 15px #172e3512;border-radius:24px}
 #tools button{padding:9px;border:none}
@@ -110,7 +112,7 @@ footer{padding:10px 2vw;min-height:40px}
  #portrait{left:55%;width:88%;bottom:12%;top:5%}
  .heading{top:12px;left:15px}
  .heading h1{font-size:16px}
- .heading p{font-size:11px;margin-top:1px;max-width:110px}
+ .heading p{font-size:11px;margin-top:1px;max-width:135px}
  #tools{top:21%;left:10px;right:auto;gap:0;transform:none;padding:2px}
  #tools button{padding:6px}
  #ruler{width:35px}
@@ -118,7 +120,7 @@ footer{padding:10px 2vw;min-height:40px}
  #ruler:after{left:11px}
  #grip{width:36px;height:36px}
  #ticks i{width:8px;left:-3px}
- .mini{top:auto;bottom:14%;transform:none;width:24%;max-width:109px;padding:3px;left:2%;border-radius:11px}
+ .mini{top:auto;bottom:14%;transform:none;width:27%;max-width:116px;padding:3px;left:2%;border-radius:11px}
  #enlarge{border-radius:8px}
  #enlarge i{top:2px;right:2px;padding:4px}
  #landmark{font-size:9px;gap:3px}
@@ -126,7 +128,7 @@ footer{padding:10px 2vw;min-height:40px}
  #enlarge svg{width:12px;height:12px}
  .miniBar{padding:5px 2px 3px}
  .miniBar b{font-size:10px}
- .miniBar small{font-size:9px}
+ .miniBar small{font-size:10px}
  #play{padding:2px}
  #play svg{width:13px;height:13px}
  #base{left:50%;bottom:8px}
