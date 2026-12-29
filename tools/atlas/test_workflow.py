@@ -106,14 +106,14 @@ class Workflow(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/'demo'
             with contextlib.redirect_stdout(io.StringIO()):
-                soma.execute('sample',out)
+                soma.execute('rehearsal',out)
             html=(out/'Soma Atlas.html').read_text(encoding='utf-8')
             payload=json.loads(html.split('id="case">')[1].split('</script>')[0])
             self.assertTrue(payload['synthetic'])
             self.assertEqual(sum(len(s['surfaces']) for s in payload['series']),6)
             self.assertEqual(payload['findings'],self.answer['findings'])
             with self.assertRaises(FileExistsError):
-                soma.execute('sample',out)
+                soma.execute('rehearsal',out)
 
 
 if __name__ == '__main__':

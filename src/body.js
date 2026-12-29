@@ -18,6 +18,7 @@ const fragment=`
  uniform float skin;
  uniform float cut;
  uniform float rib;
+ uniform float layer;
  void main(){
    vec3 N=normalize(n);
    float rim=1.-abs(N.z);
@@ -42,13 +43,31 @@ const fragment=`
      rgb=mix(rgb,vec3(.21,.41,.5),edge*.81);
      a=mix(.74,.085,clear)+.13*glint+depths*.39+edge*.2;
      if(pt.y>cut)a*=.58;
-   }else if(pt.y>cut)a*=rib>.5?.48:.73;
+     if(layer>.5){
+       float above=smoothstep(cut-3.,cut+3.,pt.y);
+       float faceShade=1.-smoothstep(1650.,1700.,pt.y);
+       float faceAlpha=smoothstep(1525.,1600.,pt.y)*faceShade*.68;
+       float bodyAlpha=mix(1.,.165+.48*depths+.18*edge+faceAlpha,above);
+       rgb=mix(rgb,vec3(.48,.62,.68),.11+.18*depths);
+       a=layer<1.5?bodyAlpha:(layer>3.5?.71+.17*depths:.06+.21*depths);
+       float hem=723.+.0019*pt.x*pt.x;
+       if(pt.y<983.+.00034*pt.x*pt.x && pt.y>hem && abs(pt.x)<214.){
+         rgb=mix(vec3(.067,.115,.15),vec3(.205,.31,.36),l)+.025*glint;
+         if(pt.y>965.+.00034*pt.x*pt.x)rgb*=.82;
+         a=layer<1.5||layer>3.5?max(.59,1.-above*.44):.17;
+       }
+     }
+   }else if(layer<.5&&pt.y>cut)a*=rib>.5?.48:.73;
+   else if(layer>0.5){
+     rgb=rgb*.89+vec3(.025,.013,.008);
+     if(layer<1.5&&rib>.5)a*=.53;
+   }
    gl_FragColor=vec4(rgb,clamp(a,0.,1.));
  }`;
 function appearance(hex,opacity=1,skin=false,rib=false){
  const tint=new T.Color(hex).convertLinearToSRGB()
  return new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
-  transparent:true,depthWrite:!skin&&!rib,uniforms:{tint:{value:tint},alpha:{value:opacity},skin:{value:+skin},rib:{value:+rib},cut:{value:2000}}})
+  transparent:true,depthWrite:!skin&&!rib,uniforms:{tint:{value:tint},alpha:{value:opacity},skin:{value:+skin},rib:{value:+rib},cut:{value:2000},layer:{value:0}}})
 }
 function sculpt(buffer,scene){
  let ptr=0
@@ -66,6 +85,7 @@ function sculpt(buffer,scene){
   geo.setIndex(new T.BufferAttribute(faces,1));geo.computeVertexNormals()
   const [color,alpha,order,skin]=palette[id]
   const obj=new T.Mesh(geo,appearance(color,alpha,skin))
+  obj.name=skin?'skin':id===10?'bone':'organ'
   obj.renderOrder=order;scene.add(obj)
  }
 }
@@ -127,6 +147,7 @@ function skeleton(scene){
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
   geo.setIndex(faces);geo.computeVertexNormals()
   const [color,a,order]=materials[id],obj=new T.Mesh(geo,appearance(color,a,false,id===1))
+  obj.name=id<2?'bone':'organ'
   obj.renderOrder=order;scene.add(obj)
  }
 }
@@ -161,28 +182,34 @@ export async function createBody(canvas){
  const objects=scene.children.slice()
  const sheet=section();scene.add(sheet)
  let tex=null, prevW=0,prevH=0
- function draw({angle=0,level=0,scan}={}){
+ function draw({angle=0,level=0,scan,layer=0,width=820,zoom=1,center=900}={}){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return {sinus:[.5,.12],gall:[.44,.35],handle:[.72,.5]}
   if(w!==prevW||h!==prevH){
    prevW=w;prevH=h;renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(w,h,false)
   }
-  const tilt=.12,top=1000,half=top*w/h
+  const tilt=layer?.046:.12,top=(layer?Math.max(967,363*h/w):1000)/zoom,half=top*w/h
   Object.assign(camera,{top,bottom:-top,left:-half,right:half});camera.updateProjectionMatrix()
-  camera.position.set(-Math.sin(angle)*3000,900+Math.tan(tilt)*3000,Math.cos(angle)*3000)
-  camera.lookAt(0,900,0);camera.updateMatrixWorld()
+  camera.position.set(-Math.sin(angle)*3000,center+Math.tan(tilt)*3000,Math.cos(angle)*3000)
+  camera.lookAt(0,center,0);camera.updateMatrixWorld()
   const y=1800*(1-level)
-  sheet.visible=!!(level>0&&scan)
-  for(const ob of objects)ob.material.uniforms.cut.value=sheet.visible?y:2000
+  sheet.visible=!!((layer||level>0)&&scan)
+  for(const ob of objects){
+   ob.material.uniforms.cut.value=sheet.visible?y:2000
+   ob.material.uniforms.layer.value=layer
+   ob.visible=!layer||layer===1||ob.name==='skin'||layer===2&&ob.name==='organ'||layer===3&&ob.name==='bone'
+  }
   if(sheet.visible){
    if(tex?.image!==scan){
     tex?.dispose(); tex=new T.CanvasTexture(scan);tex.flipY=false;tex.generateMipmaps=false
     tex.minFilter=T.LinearFilter;sheet.material.uniforms.MRI.value=tex
    }
-   tex.needsUpdate=true
+   if(tex.userData.revision!==scan.revision){tex.needsUpdate=true;tex.userData.revision=scan.revision}
+   if(!layer)tex.needsUpdate=true
+   sheet.scale.set(width/820,width/820*scan.height/scan.width,1)
    sheet.position.y=y
    const dir=V(-Math.sin(angle),0,Math.cos(angle))
-   sheet.quaternion.setFromAxisAngle(V(dir.z,0,-dir.x),.4).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-Math.PI/2))
+   sheet.quaternion.setFromAxisAngle(V(dir.z,0,-dir.x),layer?.38:.4).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-Math.PI/2))
   }
   renderer.render(scene,camera)
   const project=(x,y,z)=>{

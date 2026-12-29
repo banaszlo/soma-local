@@ -10,7 +10,7 @@
   "vendor/Geist-OFL.txt": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f",
   "vendor/reader/dicom-parser.LICENSE.txt": "01323491c1f1f1f8f738fa558e96ab0b07f1ca9ba70c79675e0a4beb41f156c1",
   "vendor/reader/zip.js.LICENSE.txt": "1b7ebc8d7889ed25491484ab2b102370742ca6c0b26650a0c62cc2269b579b84",
-  "app.js": "7f468f43ac3d3e09d21a2c6516eb1f8c19be4c362193d956d5f8b2a53b772ee3",
-  "viewer.js": "1b25f349294fd979eaa630610db65aeae1efbcdda534077d87a41d7e98b8bd9c",
+  "app.js": "c1405583af3459c056db8930cadca7d4bbd7853662f19ca39cb60fcf33e9d390",
+  "viewer.js": "f99fa1fc76e7ea545f77699c3bfd1c4fbc31e4778594800c428ac549c5597662",
   "example.zip": "053cbc4ac611a056d2932322c802342213363a037da798a832bab29e8bee34d0"
 }

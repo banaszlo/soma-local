@@ -11,9 +11,49 @@
 <body>
 <header>
  <div class="brand"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(-52 21 21)"/><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(52 21 21)"/><ellipse rx="9.5" ry="17.5" cx="21" cy="21"/></svg>Soma<span>Atlas</span></div>
- <div class="tabs"><button id="anatomy">3D &amp; slice</button><button id="compare">Compare</button></div>
+ <div class="tabs"><button id="bodyTab"><span data-glyph="cube"></span>Body</button><button id="anatomy"><span data-glyph="scan"></span>Scans</button><button id="compare"><span data-glyph="columns"></span>Compare</button></div>
  <button id="review"></button>
 </header>
+<div id="bodyPage">
+ <section id="workspace">
+  <div class="heading"><h1 id="pageTitle"></h1><p id="pageSubtitle"></p></div>
+  <div id="portrait">
+   <canvas id="figure" tabindex="0" aria-label="Drag to rotate the illustrated body or use the arrow keys"></canvas>
+   <div id="pins"></div>
+   <div id="leader"></div>
+   <div id="ruler" role="slider" aria-orientation="vertical" aria-label="Scan level" tabindex="0">
+    <div id="ticks"></div>
+    <div id="grip" data-glyph="grip"></div>
+   </div>
+  </div>
+  <p id="unsupported" hidden>3D requires WebGL 2. Open Scans for images.</p>
+  <div class="mini">
+   <button id="enlarge" aria-label="Open the current slice"><canvas id="axial" width="360" height="360"></canvas><small id="landmark" hidden></small><i data-glyph="expand"></i></button>
+   <div class="miniBar"><div><b id="region"></b><small id="level"></small></div><button id="play" aria-label="Play slice sweep"></button></div>
+  </div>
+  <div id="tools">
+   <button id="closer" aria-label="Zoom in" title="Zoom in" data-glyph="plus"></button>
+   <button id="further" aria-label="Zoom out" title="Zoom out" data-glyph="minus"></button>
+   <button id="auto" aria-label="Toggle automatic rotation" title="Toggle automatic rotation" data-glyph="rotate"></button>
+   <button id="reset" aria-label="Reset camera" title="Reset camera" data-glyph="reset"></button>
+  </div>
+  <div id="base"><div id="modes"><button>Body</button><button>Organs</button><button>Skeleton</button><button>MRI</button></div>
+   <small>Drag to rotate · Slide the handle to scan</small>
+  </div>
+ </section>
+ <aside id="regions">
+  <div class="title"><h2 id="sideTitle"></h2><small id="count"></small></div>
+  <div id="chooser"></div>
+  <div id="regionList"></div>
+  <div id="aboutBody"></div>
+ </aside>
+</div>
+<section id="reader" hidden>
+ <div class="row"><button id="back"><span data-glyph="back"></span>Full body</button><small id="which"></small></div>
+ <div id="scanPanes"></div>
+ <div id="transport"><button id="prev" aria-label="Previous image">−</button><input id="scrub" aria-label="MRI slice" type="range" min="0"><button id="next" aria-label="Next image">+</button></div>
+ <p id="origin"></p>
+</section>
 <main>
  <section class="study">
   <div class="top">
@@ -43,7 +83,8 @@
   </article>
  </aside>
 </main>
-<footer><span id="disclosure"></span><span>Verify all links and summaries against the originals with a clinician.</span></footer>
+<footer><span id="disclosure"></span><span id="credit">Verify all links and summaries against the originals with a clinician.</span></footer>
+<script type="application/octet-stream" id="payload-mannequin.bin">/*BODY*/</script>
 <template id="slice"><div class="toolbar"><select class="studyDate" aria-label="Exam date"></select><select class="series" aria-label="Series"></select></div>
 <div class="lightbox"><img alt="MRI preview"><small class="tag"></small></div>
 <div class="controls"><div class="row"><button class="prev" aria-label="Previous slice">−</button><input type="range" min="1" step="1" aria-label="Slice"><button class="next" aria-label="Next slice">+</button></div>

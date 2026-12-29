@@ -15,10 +15,10 @@ Use Python 3.12. Run commands from the extracted project root. Install dependenc
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r tools/atlas/requirements.txt
-.venv/bin/python soma.py sample "../soma-rehearsal"
+.venv/bin/python soma.py rehearsal "../soma-rehearsal"
 ```
 
-The example requires a **new folder**. Open its **Soma Atlas.html**. It uses three artificial MRI studies, three fictional text reports and a prewritten example response. The highlighted insert uses the mathematical shape from the test generator. This rehearsal tests installation and rendering, without testing your model. To test the model itself, copy only the generated scans and reports directories into another empty case, run prepare and have the model answer independently.
+The **rehearsal** is an optional installation test in a **new folder**. For the actual full-body tour, open **Example Atlas.html** in the project root. Open its **Soma Atlas.html**. It uses three artificial MRI studies, three fictional text reports and a prewritten example response. The highlighted insert uses the mathematical shape from the test generator. This rehearsal tests installation and rendering, without testing your model. To test the model itself, copy only the generated scans and reports directories into another empty case, run prepare and have the model answer independently.
 
 ## Prepare a personal case
 
@@ -40,6 +40,14 @@ my-case/
 ```
 
 Read **request.json** locally. It contains the full extracted texts and a catalog of image series, with dates, internal IDs, sequence hints, slice counts and the original DICOM image numbers in slice order. It excludes pixel arrays. Verify the dates, complete report text and warnings. Resolve any identity conflict or doubt before continuing. Check series coverage. Only the person authorized to use these records can establish they belong together. A series is one sequence of images. A frame group identifies a shared coordinate system, which does not guarantee identical positioning.
+
+## Plan the body slider
+
+```sh
+.venv/bin/python -m tools.atlas.coverage_sheet "../my-case"
+```
+
+Open the private **Coverage.html**. The first, middle and last images help identify each series. Check the original slices at the boundaries. Follow [the whole-body instructions](WHOLE-BODY.md) to draft and review **overview.json**. Include each mapped series in the answer below. If you skip this step, the illustrated body still links to report regions and you can browse slices in Scans.
 
 ## Produce analysis.json
 
@@ -84,7 +92,7 @@ Check re-reads the sources. A changed input can invalidate the answer. Correct u
 
 ## What the 3D view represents
 
-The generator estimates a coarse signal boundary from a regularly spaced MRI stack and positions each section using the scan geometry. Noise, limited coverage, contrast and motion can all distort the surface. The atlas never fills unscanned anatomy. It does not automatically identify or outline organs. The ordinary **Soma.html** body map is an illustration.
+The generator estimates a coarse signal boundary from a regularly spaced MRI stack and positions each section using the scan geometry. Noise, limited coverage, contrast and motion can all distort the surface. The Body tab uses an illustration for context. The Scans tab shows the available image data. The optional overview map is validated during build. It does not automatically identify or outline organs. The ordinary **Soma.html** body map is an illustration.
 
 Optional expert outlines use a binary NumPy array (uint8 or boolean, no pickle) on the **exact** original slice, row, column grid in request order. Place verified masks under `masks/<case_id>/S001--Label.npy` inside the case. Verify their orientation against the originals before use. A matching shape alone cannot prove registration. False outlines are misleading. Never import arbitrary files supplied by a stranger.
 

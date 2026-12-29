@@ -4,15 +4,19 @@ For viewing, open **Example Atlas.html** or **Soma.html**. For a personal report
 
 ## AI atlas
 
-The Node build also compiles src/atlas into tools/atlas/view.html. The Python builder fills the template with the selected previews, surfaces and verified citations. It never writes personal output into this project. Rehearse in a new folder outside the checkout using the [atlas setup](AI.md). Only use this fictional rehearsal to update Example Atlas.html. Never use an existing personal output. To test the pipeline with Python 3.12 and the atlas dependencies installed, run the following from the root.
+The Node build also compiles src/atlas into tools/atlas/view.html. The Python builder fills the template with the selected previews, surfaces and verified citations. It never writes personal output into this project. Rehearse in a new folder outside the checkout using the [atlas setup](AI.md). Keep the fictional rehearsal separate from the full-body tour. Never copy a personal output into the project. To test the pipeline with Python 3.12 and the atlas dependencies installed, run the following from the root.
 
 ```sh
 python -B -m unittest discover -s tools/atlas -p 'test_*.py'
-python -B soma.py sample "../fresh-soma-example"
+python -B soma.py rehearsal "../fresh-soma-example"
 node tests/atlas.cjs "../fresh-soma-example/Soma Atlas.html"
 ```
 
-The last step uses the browser prerequisites below. Without an argument the test opens the committed synthetic example.
+The last step uses the browser prerequisites below. Also run `node tests/atlas.cjs` without an argument to test the bundled whole-body tour.
+
+### Reproduce the reference images
+
+The normal build reuses only the checked image data embedded in **Example Atlas.html**. It checks the exact content before refreshing the interface. For a separate verification, create an empty scratch directory outside this project. Use the atlas Python environment. Run `python /path/to/tools/atlas/visible_human.py --fetch` there once to download public MRI images from the National Library of Medicine. Repeat without the flag to rebuild offline. Keep the unmasked cache outside the project. Compare the resulting nlm.json array with the overview array in the example's case script. Numerical and JPEG libraries can change bytes. Never substitute data from a private folder. [Attribution and processing](CREDITS.md)
 
 ## Two builds from the same source
 
@@ -59,6 +63,6 @@ node tests/qa.cjs safari
 node tests/qa.cjs mobile
 ```
 
-These exercise actual file launch, offline import, map download and restore, cancellation of unsupported imports, two dates, the 3D viewer and browser layouts. Test output is ignored. Always run screenshots on fictional data only.
+These exercise actual file launch, offline import, map download and restore, cancellation of unsupported imports, two dates, the 3D viewer and browser layouts. Test output is ignored. Use only the bundled tour or fictional inputs for screenshots.
 
 The optional [preparation utility](../tools/prepare/README.md) has its own synthetic conversion tests. The mannequin generator in tools/sculpt.py is a reference for the mathematical model. It uses NumPy, SciPy, scikit-image, trimesh and fast-simplification. It writes src/mannequin.bin, so run it only in a scratch copy when intentionally revising the synthetic artwork. It is not part of the ordinary build.

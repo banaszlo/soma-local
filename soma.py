@@ -14,7 +14,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from tools.atlas import reports, scans, surfaces
+from tools.atlas import overview, reports, scans, surfaces
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 170 * 1024 * 1024
@@ -174,7 +174,8 @@ def make_atlas(folder, request, stacks, answer, synthetic=False):
     used = {h['report'] for f in findings for h in f['history']}
     if len(used) < len(dates):
         warnings.append('Some supplied reports are not cited in the summary.')
-    payload = dict(dates=dates, series=data, seriesCount=len(stacks), findings=findings,
+    levels = overview.load(folder,request['case_id'], data)
+    payload = dict(dates=dates, series=data, seriesCount=len(stacks), findings=findings, overview=levels,
                    warnings=warnings, synthetic=synthetic)
     template = (ROOT/'tools/atlas/view.html').read_text(encoding='utf-8')
     if template.count('__SOMA_DATA__') != 1:
@@ -198,14 +199,14 @@ def example(folder):
 
 
 def execute(action, folder):
-    if action=='sample':
+    if action=='rehearsal':
         if ROOT in folder.resolve().parents:
             raise ValueError('Choose a new directory outside the project.')
         folder.mkdir(mode=0o700)
         example(folder)
     folder = private_dir(folder)
     request, stacks = make_request(folder)
-    if action in ('sample','prepare'):
+    if action in ('rehearsal','prepare'):
         save(folder/'request.json',json.dumps(request, ensure_ascii=False, indent=2))
         print(f"Private request.json ready. {len(stacks)} series, {len(request['reports'])} reports.")
         for warning in request['warnings']:
@@ -215,6 +216,8 @@ def execute(action, folder):
         answer = json.loads((ROOT/'samples/response.json').read_text(encoding='utf-8'))
         answer['case_id'] = request['case_id']
         save(folder/'analysis.json',json.dumps(answer,indent=2))
+        save(folder/'overview.json', json.dumps(dict(case_id=request['case_id'],reviewed=True,
+             segments=[dict(series='S003',region='Head',first=48,last=1,top=0.005,bottom=0.105)]),indent=2))
         # Exact artificial insert masks from the equations used in tests/generate.py.
         mask_dir = folder/'masks'/request['case_id']
         mask_dir.mkdir(parents=True)
@@ -228,13 +231,13 @@ def execute(action, folder):
         check(request,answer)
         print('Structural checks passed. Verify the interpretation and every link against the originals.')
         return
-    make_atlas(folder, request, stacks, answer, action=='sample')
+    make_atlas(folder, request, stacks, answer, action=='rehearsal')
 
 
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['sample','prepare','check','build'])
+    parser.add_argument('action',choices=['rehearsal','prepare','check','build'])
     parser.add_argument('folder',type=Path,help='Private case directory outside the repository')
     args = parser.parse_args()
     try:

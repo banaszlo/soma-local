@@ -1,6 +1,9 @@
 import {scene} from './scene.js'
+import {guide} from './guide.js'
 const $=id=>document.getElementById(id)
 const data=JSON.parse($('case').textContent)
+if(data.reference)guide(data)
+else{
 const {series,findings,dates}=data
 const status={reported_change:'Change cited',single_report:'One report',also_reported:'Mentioned again',uncertain:'Uncertain'}
 const order=Object.keys(status)
@@ -174,8 +177,6 @@ function focusTopic(){
  if(!link||refs.length<2)compare=false
  go(link?series.find(s=>s.id===link.series):picked(dates[active.history.at(-1).report])||series.at(-1))
 }
-$('compare').onclick=()=>{compare=true;go(current.s,current.k)}
-$('anatomy').onclick=()=>{compare=false;go(current.s,current.k)}
 text($('status'),data.synthetic?'SYNTHETIC EXAMPLE':'PRIVATE ATLAS · AI DRAFT')
 text($('disclosure'),data.synthetic?'Generated test object · Prewritten report review':'AI summary of supplied reports · Keep this file private')
 text($('review'),'Coverage · '+series.length+' / '+data.seriesCount+' series')
@@ -192,4 +193,19 @@ $('review').onclick=()=>{
  document.querySelector('dialog').showModal()
 }
 $('close').onclick=()=>document.querySelector('dialog').close()
-focusTopic()
+$('compare').disabled=days.filter(Boolean).length<2
+guide(data,{
+ leave(){model?.clean();$('compare').disabled=days.filter(Boolean).length<2},
+ open(pair,topic,level){
+   if(topic)active=topic
+   compare=pair
+   if(!pair&&level)go(series.find(s=>s.id===level.series),level.slice)
+   else if(pair)go(picked(days.filter(Boolean).at(-1)))
+   else focusTopic()
+ },
+ topic(f,ref){
+   active=f;compare=false
+   go(series.find(s=>s.id===ref.series)||picked(dates[ref.report])||series.at(-1),ref.slice)
+ }
+})
+}

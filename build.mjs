@@ -1,4 +1,4 @@
-// Only ship the application and one reproducible fictional sample.
+// The manual reader uses a fictional test archive. The atlas build verifies its own NLM tour.
 import {build} from './tools/reader/node_modules/esbuild/lib/main.js'
 import {readFile,mkdir,copyFile,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'

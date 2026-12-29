@@ -53,7 +53,11 @@ outputs/
 *.soma.json
 request.json
 analysis.json
+overview.json
+cache/
+nlm.json
 Soma Atlas.html
+Coverage.html
 masks/
 reports/
 !samples/reports/

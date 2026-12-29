@@ -1,23 +1,31 @@
-# Soma Local · Build a personal MRI atlas with your AI
+# Soma · Explore a whole-body MRI, then build your own atlas
 
-**You need your own AI model for a personal report review and comparison.** Open this project in an AI assistant that can read files, run Python and write the result. Give it the [starter prompt](START-HERE.md). The assistant is how you connect your model. No model or cloud service is included.
+**Download the ZIP, extract it and open Example Atlas.html.** Drag the handle from head to feet. Select **Chest** or **Abdomen**, open the enlarged scan, then try **Compare**. The browser needs no installation, account or model for this tour.
 
-**[Start here · Copy the prompt](START-HERE.md)** · [AI workflow](docs/AI.md) · [Scan viewer](docs/MANUAL.md) · [Build and test](docs/BUILD.md)
+![Soma showing a full body with a movable scan, a kidney level in the preview and navigation by region](docs/images/atlas.png)
 
-![An artificial scan with a moving section, a three-date timeline and linked evidence](docs/images/atlas.png)
+*Courtesy of the U.S. National Library of Medicine. Adapted historical MRI from the [Visible Human Project](https://www.nlm.nih.gov/research/visible/visible_human.html). These images may not reflect the latest NLM data. No endorsement is implied.*
 
-*Synthetic example. The orange insert is a known test shape. The sample uses a prewritten answer. No patient images or reports are included.*
+### What you're seeing
 
-## From a disc to your own atlas
+- **294 levels, 588 images.** T1 and T2 show the same anatomy in different ways. This is one postmortem donor. Compare shows the two kinds of image side by side at the selected level. The archive has no follow-up visits to compare.
+- **The body is an illustrated map.** Rotate it and switch between Body, Organs, Skeleton and MRI. The small gold rings identify anatomical landmarks on selected images. Open a preview to see the image without markers. Parts of the face and pelvis are masked.
+- **The cross-sections come from real MRI.** Some head images are original cross-sections. The remaining levels were reconstructed from front-facing slices at several scanner positions. The position on the illustration is approximate. [Data and processing](docs/CREDITS.md)
 
-1. Choose **Code → Download ZIP** and extract it. Open **Example Atlas.html** to see a finished result. Try **Compare** and open a cited slice.
-2. Put one person's MRI folders or ZIPs and dated radiology reports in a separate private folder outside the project. DICOM is the imaging format used on most MRI discs.
-3. Use the [one-prompt instructions](START-HERE.md). Your AI reviews the extracted report text, traces each topic across dates and selects image series. Local software checks citations and image references, creates 3D surfaces where geometry allows and assembles **Soma Atlas.html**.
-4. Open the private result offline. Compare studies side by side, read exact quotes and check the linked images. A first mention is distinguished from a change explicitly described by the radiologist. An unreferenced observation stays report-only.
+## Build a private atlas from your own exams
 
-**Keep it private.** Use a fully local model and local tools for personal records. A desktop AI can still transmit what it reads to its provider. Keep all personal inputs, AI requests, outputs, screenshots and generated HTML out of GitHub. Start with the fictional files if you are unsure.
+**[Copy the starter prompt](START-HERE.md)** · **[Whole-body instructions](docs/WHOLE-BODY.md)** · [Report analysis](docs/AI.md) · [Build and test](docs/BUILD.md)
 
-**What to expect.** The model compares the supplied reports. It does not independently diagnose images. The 3D boundary covers the scanned area and can be approximate. Separate verified outlines enable individual organs. Whole-body coverage, precise landmarks and alignment across visits require suitable inputs and review. Use the originals and a clinician for medical decisions.
+**Bring your own local AI assistant for report analysis.** It needs access to local files and the ability to run Python. The model reads the reports and writes a comparison. The software assembles a private, offline page. No model or cloud service is included.
+
+1. Copy your MRI folders or ZIPs and dated reports into a separate private folder outside the project. DICOM is the imaging format on most MRI discs. Keep the originals unchanged.
+2. Give the assistant the starter prompt. Review **Coverage.html** together. It shows which image sequences could supply the slider. Choose one exam and check where each sequence begins and ends. A partial scan gives a partial sweep.
+3. Review the report citations and the proposed mapping. Have the assistant build **Soma Atlas.html**. The opening screen uses the same body controls as the tour. The right panel now shows your report timeline, with explicit changes separated from first mentions and repeated observations.
+4. Open a finding to verify the source text. An exact image link requires an unambiguous series and image reference in the report. With multiple dated exams, **Compare** lets you browse different dates side by side.
+
+**How close can it get?** The body slider needs a reviewed map of supported cross-sections. Without that map the body is a guide to report regions and the actual slices stay in Scans. The software can estimate a 3D surface from evenly spaced images. Personal organ models require separate checked outlines. It does not automatically align different exams, diagnose images or invent anatomy outside the scan.
+
+**Keep it private.** A desktop assistant can still transmit data to its provider. Use local tools and a fully local model for personal records. Keep all personal inputs, outputs, screenshots and generated HTML out of GitHub. Verify the source images and reports with a clinician for medical decisions.
 
 ## Just browsing images?
 
@@ -44,10 +52,6 @@ If a browser blocks a local file, run `python3 start.py` from the extracted fold
 | 3D | An approximation made from one series of evenly spaced slices with valid geometry. |
 | Body map | A generic mannequin next to your actual slice. You choose the region, pointer and label. Click a pin to reopen that slice. |
 | Compare | Two studies in date order. Linked scrolling moves by relative position. Check the anatomy in each image. |
-
-![A pin on the illustrative model opens a slice of the synthetic test object](docs/images/pins.png)
-
-*This screen uses the generated files through the same file picker used for personal imports. The pointer was placed by hand.*
 
 The [manual](docs/MANUAL.md) shows how to make a map by hand. For a guided review of written reports and images, use the [AI build](docs/AI.md).
 
