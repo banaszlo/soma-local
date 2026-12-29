@@ -20,7 +20,7 @@ The results directory should now contain **Dataset850** and **Dataset851** folde
 
 ## 2. Generate proposals offline
 
-Use the [atlas setup](AI.md) to create the main `.venv`, prepare the private case and write **analysis.json**. Check **Coverage.html**. Choose a selected series with regular spacing, reliable geometry, good contrast and adequate organ coverage. The adapter skips inverted grayscale images. Confirm the records belong together. Keep the case on a private, unsynced drive. For strict offline use, disconnect from the network before opening any records. Use only a local assistant for the separate report step.
+Use the [atlas setup](AI.md) to create the main `.venv`, prepare the private case and write **analysis.json**. Check **Coverage.html**. Choose a selected series with regular spacing, reliable geometry, good contrast and adequate organ coverage. The adapter skips inverted grayscale images. Confirm the records belong together. Keep the case on a private, unsynced drive. For a fully offline workflow, use local AI for reports and disconnect before opening any records. With [a cloud assistant](../START-HERE.md), report content and command results can leave your computer even though the organ model runs locally. Review images and generated pages yourself, outside that session.
 
 Run this before building the final page. Replace the case path and `S001` with your own selected series ID.
 

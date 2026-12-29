@@ -1,12 +1,12 @@
 # Build an AI-guided MRI atlas
 
-[One-prompt start](../START-HERE.md) · [Reader manual](MANUAL.md) · [Worked response](../samples/response.json)
+[Choose your AI](../START-HERE.md) · [Reader manual](MANUAL.md) · [Worked response](../samples/response.json)
 
-## The contract with your model
+## What your assistant does
 
 A file-capable AI assistant supplies the interpretation of **radiologists' written reports**. Python reads the medical images and assembles the views. The browser displays the result offline. No model is downloaded and no background service or vendor key is used. A text model can do the report step. AI vision is not required. This workflow does not independently read the pixels for disease, prescribe care or measure progression.
 
-Use a model and agent that operate locally if the records must stay on the device. Even a downloaded desktop app may send file contents and tool output to a remote service. All input, request, answer, mask and output files are sensitive. Even the HTML contains actual images, distinctive anatomy and quotes. Keep the case outside any repository, syncing folder, telemetry or public directory. Use a trusted device with private access. These tools do not anonymize medical records.
+Start with [the privacy steps for your chosen assistant](../START-HERE.md). Only a fully offline setup keeps processing on your computer. When you use [Claude Code with Anthropic](https://code.claude.com/docs/en/data-usage) or [Codex with OpenAI](https://learn.chatgpt.com/training/courses/admin/admin-work), prompts go to that provider. File content and command output can travel with them. Confirm the recipient and get explicit permission before handling any records. Keep images, screenshots and generated pages outside the cloud session. All input, request, answer, mask and output files are sensitive. Even the HTML contains actual images, distinctive anatomy and quotes. Keep the case outside any repository, syncing folder, telemetry or public directory. Use a trusted device with private access. These tools do not anonymize medical records.
 
 ## Setup and rehearsal
 
@@ -39,7 +39,7 @@ my-case/
 .venv/bin/python soma.py prepare "../my-case"
 ```
 
-Read **request.json** locally. It contains the full extracted texts and a catalog of image series, with dates, internal IDs, sequence hints, slice counts and the original DICOM image numbers in slice order. It excludes pixel arrays. Verify the dates, complete report text and warnings. Resolve any identity conflict or doubt before continuing. Check series coverage. Only the person authorized to use these records can establish they belong together. A series is one sequence of images. A frame group identifies a shared coordinate system, which does not guarantee identical positioning.
+Review **request.json** on your own computer before allowing any cloud assistant to read it. It contains the full extracted texts and a catalog of image series, with dates, internal IDs, sequence hints, slice counts and the original DICOM image numbers in slice order. It excludes pixel arrays. Verify the dates, complete report text and warnings. Resolve any identity conflict or doubt before continuing. Check series coverage. Only the person authorized to use these records can establish they belong together. A series is one sequence of images. A frame group identifies a shared coordinate system, which does not guarantee identical positioning.
 
 ## Plan the body slider
 
@@ -51,7 +51,7 @@ Open the private **Coverage.html**. The first, middle and last images help ident
 
 ## Produce analysis.json
 
-Read this section and the private request using your own authorized AI. With a text-only local model, provide this section plus request.json as separate instructions and data. Save the response as plain UTF-8 JSON in **analysis.json** inside the case, without Markdown. Copy the full case_id from request.json exactly. The example uses an abbreviated placeholder.
+Use this section and the private request only within the scope approved for your chosen AI. Reading the request with a cloud model can send full report text and exam details to the provider. With a text-only local model, provide this section plus request.json as separate instructions and data. Save the response as plain UTF-8 JSON in **analysis.json** inside the case, without Markdown. Copy the full case_id from request.json exactly. The example uses an abbreviated placeholder.
 
 ```json
 {

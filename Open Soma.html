@@ -16,17 +16,12 @@ header svg{color:#008598}
 section{display:grid;grid-template-columns:minmax(350px,2fr) 3fr;gap:5%;align-items:center;margin:36px 0}
 h1{font-size:clamp(29px,3vw,40px);line-height:1.12;letter-spacing:-.045em;margin:0 0 24px;text-wrap:balance}
 nav{display:grid;gap:12px}
-a,summary,button{cursor:pointer;color:inherit;text-decoration:none}
-a:focus-visible,summary:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #009eb2;outline-offset:3px}
-.choice,details{display:block;border-radius:16px;background:white;border:1px solid #d5e0df}
-.choice,summary{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:18px 22px}
+a,button{cursor:pointer;color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #009eb2;outline-offset:3px}
+.choice{border-radius:16px;background:white;border:1px solid #d5e0df;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:18px 22px}
 .choice:first-child{background:#16343b;color:white;border-color:#16343b}
-.choice:hover,details:hover{border-color:#008598;box-shadow:0 4px 16px #16343b12}
-summary{list-style:none}
-summary::-webkit-details-marker{display:none}
-.choice::after,summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
-summary::after{transform:rotate(135deg)}
-details[open] summary::after{transform:rotate(-45deg)}
+.choice:hover{border-color:#008598;box-shadow:0 4px 16px #16343b12}
+.choice::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
 strong{display:block;font-size:19px;letter-spacing:-.02em;font-weight:620}
 small{display:block;text-wrap:pretty;font-size:15px;color:#496269;margin-top:3px}
 .choice:first-child small{color:#d8ecee}
@@ -35,17 +30,37 @@ figure a{display:block;border-radius:16px}
 img{display:block;width:100%;border-radius:16px;border:1px solid #d5e0df;box-shadow:0 12px 40px #172e3510}
 figcaption{font-size:12px;margin:12px 0 0;color:#52666b;text-align:center}
 footer{padding-top:18px;border-top:1px solid #d5e0df;color:#496269;font-size:14px}
-.instructions{padding:0 22px 18px;font-size:15px}
+[hidden]{display:none!important}
+#build{color:inherit;text-align:left;font:inherit;width:100%;margin:0}
+#back{margin:0 0 0 auto;background:none;color:#006e7b;font-size:15px;letter-spacing:normal;padding:10px 0}
+#builder{gap:6%}
+#builder h1{outline:none;margin-bottom:12px}
+#builder p{color:#405c63}
+fieldset{padding:0;border:0;margin:20px 0 0;min-width:0}
+legend,h2{padding:0;margin:0 0 10px;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.35}
+label{display:flex;align-items:center;gap:14px;border:1px solid #d5e0df;background:#fff;margin-top:10px;border-radius:16px;padding:17px;cursor:pointer}
+label:hover{border-color:#008598}
+label:has(:checked){background:#e8f7f6;border-color:#007683;box-shadow:0 0 0 1px #007683}
+label b{margin-left:auto;border-radius:14px;font-size:12px;padding:3px 10px;background:#fff0d6;color:#834808}
+label:first-of-type b{background:#c9eeea;color:#00605b}
+input{accent-color:#007683;width:19px;height:19px;margin:0;flex:none}
+.instructions{border:1px solid #d5e0df;border-radius:22px;padding:clamp(22px,3vw,38px);background:white;box-shadow:0 12px 40px #172e350b}
+.instructions small{font-size:14px;margin-top:14px}
+#notice{background:#e8f7f6;color:#155652;border-radius:12px;padding:15px 18px;font-size:15px;margin:18px 0 22px}
+#notice b{display:block;margin-bottom:4px;font-size:16px}
+#notice.cloud{background:#fff2dc;color:#723c00}
+#feedback{display:block;margin-top:6px;color:#006474}
+button:not(.choice){border:0;background:#007683;color:white;font:inherit;font-weight:600;padding:11px 18px;border-radius:24px;margin-top:8px}
 p{margin:0 0 14px}
-textarea{width:100%;font:inherit;background:#f4f9f8;color:inherit;border:1px solid #d5e0df;border-radius:8px;padding:12px;resize:vertical}
-button{border:0;background:#007683;color:white;font:inherit;font-weight:600;padding:11px 18px;border-radius:24px;margin-top:8px}
-[role=status]{display:block;margin-top:6px;color:#006474}
+textarea{width:100%;font:inherit;background:#f6f9f8;color:inherit;border:1px solid #d5e0df;border-radius:8px;padding:12px;resize:vertical}
 @media(max-width:850px){
  main{max-width:570px;padding:22px 0}
- section{grid-template-columns:100%;gap:24px;margin:24px 0}
- .choice,summary{padding:15px 17px}
- .instructions{padding:0 17px 18px}
+ section,#builder{grid-template-columns:100%;gap:24px;margin:24px 0}
+ .choice,label{padding:14px;gap:10px}
+ .instructions{padding:18px}
  h1{margin-bottom:18px}
+ label small{font-size:14px}
+ textarea{height:13em}
 }
 </style>
 </head>
@@ -54,8 +69,9 @@ button{border:0;background:#007683;color:white;font:inherit;font-weight:600;padd
 <header>
  <svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(-52 21 21)"/><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(52 21 21)"/><ellipse rx="9.5" ry="17.5" cx="21" cy="21"/></svg>
  Soma
+ <button id="back" type="button" hidden>← Back to start</button>
 </header>
-<section>
+<section id="home">
  <div>
   <h1>What would you like to do?</h1>
   <nav aria-label="Get started">
@@ -65,16 +81,10 @@ button{border:0;background:#007683;color:white;font:inherit;font-weight:600;padd
    <a class="choice" href="Soma.html#viewer">
     <span><strong>Open my MRI</strong><small>Choose <b>Folder</b> for a disc or <b>Files or ZIP</b> for a download. Images stay on this computer.</small></span>
    </a>
-   <details>
-    <summary><span><strong>Compare my written reports</strong><small>Build a timeline with your own offline AI.</small></span></summary>
-    <div class="instructions">
-     <p>Use an AI assistant that can read files and run programs entirely on your computer. If you’re unsure, stick to the two options above.</p>
-     <p>Open the unzipped Soma folder in your assistant. Paste this message. Keep your records separate until you’ve checked that everything works offline.</p>
-     <textarea id="message" readonly rows="6" aria-label="Message for your offline AI">Read START-HERE.md in this folder. Help me build my private MRI atlas one step at a time. Before opening any records, check with me that the AI and its tools work entirely on my computer.</textarea>
-     <button id="copy" type="button">Copy message</button>
-     <span id="feedback" role="status"></span>
-    </div>
-   </details>
+   <button type="button" class="choice" id="build">
+    <span><strong>Build my atlas with AI</strong><small>Compare written reports with local AI, Claude Code or Codex. Cloud AI sends data off this device.</small></span>
+   </button>
+   <noscript>Open START-HERE.md to choose your assistant.</noscript>
   </nav>
  </div>
  <figure>
@@ -82,16 +92,88 @@ button{border:0;background:#007683;color:white;font:inherit;font-weight:600;padd
   <figcaption>Adapted Visible Human Project MRI. Courtesy of the U.S. National Library of Medicine.</figcaption>
  </figure>
 </section>
-<footer>Keep scans and reports off GitHub and online chats. Soma is for exploration only. Ask your clinician about medical decisions.</footer>
+<section id="builder" hidden>
+ <div>
+  <h1 tabindex="-1">Build my atlas with AI</h1>
+  <p>Compare your radiologist’s reports over time. You’ll need your own AI assistant.</p>
+  <fieldset>
+   <legend>1. Choose your assistant</legend>
+   <label><input type="radio" name="route" value="local" checked autocomplete="off"><span><strong>Local AI</strong><small>On this computer with offline tools</small></span><b>Offline</b></label>
+   <label><input type="radio" name="route" value="claude" autocomplete="off"><span><strong>Claude Code</strong><small>Data goes to Anthropic</small></span><b>Cloud</b></label>
+   <label><input type="radio" name="route" value="codex" autocomplete="off"><span><strong>Codex</strong><small>Data goes to OpenAI</small></span><b>Cloud</b></label>
+  </fieldset>
+ </div>
+ <div class="instructions">
+  <h2>2. Open the Soma folder in <span id="appName"></span></h2>
+  <p>Open only the unzipped project. Keep your scans and reports in a separate folder.</p>
+  <div id="notice" role="status"></div>
+  <h2>3. Copy this message into your assistant</h2>
+  <textarea id="message" readonly rows="5" aria-label="Message for your assistant"></textarea>
+  <button id="copy" type="button" disabled>Copy message</button>
+  <span id="feedback" role="status"></span>
+  <small>Soma copies only the message. It asks your assistant to wait for permission. Soma cannot control what the assistant sends or stores.</small>
+ </div>
+</section>
+<footer>Keep medical records out of the project folder and off GitHub. Soma is for exploration only. Ask your clinician about medical decisions.</footer>
 </main>
 <script>
+const routes={
+ local:{
+  app:'your offline assistant',
+  title:'Check that everything works offline',
+  note:'Finish setup first. Disconnect from the internet and try the example. If the assistant or any tool needs a connection, stop before opening records.',
+  prompt:'Build my Soma with a local model. Read START-HERE.md and guide me one step at a time. Start with the example. Before accessing any records, confirm the model and tools work offline and wait for my permission. If unsure, stop.'
+ },
+ claude:{
+  app:'Claude Code',provider:'Anthropic',
+  prompt:'Build my Soma with Claude Code. Read START-HERE.md and guide me one step at a time. Start with the example. Before accessing any records, explain what could reach Anthropic or another provider and wait for my explicit permission.'
+ },
+ codex:{
+  app:'Codex',provider:'OpenAI',
+  prompt:'Build my Soma with Codex. Read START-HERE.md and guide me one step at a time. Start with the example. Before accessing any records, explain what could reach OpenAI or another provider and wait for my explicit permission.'
+ }
+}
 const message=document.querySelector('#message')
 const feedback=document.querySelector('#feedback')
-document.querySelector('#copy').addEventListener('click',async()=>{
+const copy=document.querySelector('#copy')
+const notice=document.querySelector('#notice')
+const home=document.querySelector('#home')
+const builder=document.querySelector('#builder')
+const build=document.querySelector('#build')
+const back=document.querySelector('#back')
+function choose(){
+ const route=routes[document.querySelector('[name=route]:checked').value]
+ const title=document.createElement('b')
+ title.textContent=route.provider?'Data leaves your computer':route.title
+ notice.classList.toggle('cloud',!!route.provider)
+ notice.replaceChildren(title,route.note||
+  'Your prompts go to '+route.provider+'. Reports, names, dates, images and command results can go too, even in a desktop app. Check your provider and settings before granting access.')
+ document.querySelector('#appName').textContent=route.app
+ message.value=route.prompt
+ feedback.textContent=''
+ copy.disabled=false
+}
+document.querySelector('fieldset').addEventListener('change',choose)
+build.addEventListener('click',()=>{
+ document.querySelector('[value=local]').checked=true
+ choose()
+ home.hidden=true
+ builder.hidden=back.hidden=false
+ builder.querySelector('h1').focus({preventScroll:true})
+ window.scrollTo(0,0)
+})
+back.addEventListener('click',()=>{
+ builder.hidden=back.hidden=true
+ home.hidden=false
+ build.focus()
+})
+copy.addEventListener('click',async()=>{
+ const text=message.value
  try{
-  await navigator.clipboard.writeText(message.value)
-  feedback.textContent='Copied. Paste it into your offline assistant.'
+  await navigator.clipboard.writeText(text)
+  if(text===message.value)feedback.textContent='Copied. Paste into '+document.querySelector('#appName').textContent+'.'
  }catch{
+  if(text!==message.value)return
   message.focus()
   message.select()
   feedback.textContent='Copy the selected message with Ctrl+C or ⌘C, or tap Copy.'

@@ -386,9 +386,9 @@ export function guide(data,callbacks={}){
    text(document.querySelector('dialog h2'),how?'Build your own atlas':'Study notes')
    const el=$('details');el.replaceChildren()
    for(const t of how?[
-     'Download the project and open START-HERE.md. Copy its prompt into a local AI assistant that can read files and run Python.',
-     'Keep your scans and dated radiology reports in a private folder outside the project. Build your MRI overview with the coverage checks in docs/WHOLE-BODY.md.',
-     'To add organ shapes, follow docs/ORGANS.md. The optional local model proposes outlines for you to review.',
+     'Unzip the project. Double-click Open Soma.html and choose Build my atlas with AI. Pick local AI, Claude Code or Codex.',
+     'With cloud AI, prompts leave your computer. Medical details can reach Anthropic through Claude Code or OpenAI through Codex. Check the provider before allowing access.',
+     'Keep records outside the project. Open only the clean Soma folder in your assistant and paste the message. Start with the example. For offline use, verify that the model and all tools work without internet.',
      'Your assistant compares written reports. Check every quotation and linked image. A whole-body sweep needs verified images from each region.']
     :[
      'Courtesy of the U.S. National Library of Medicine. Visible Human Project, male donor. These are historical postmortem MRI images, adapted for education. They may not reflect the latest NLM data. No endorsement is implied.',
