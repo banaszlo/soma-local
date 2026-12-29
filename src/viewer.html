@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Soma · Open my MRI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+<link rel="preload" href="vendor/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<header>
+ <div class="brandGroup">
+  <a class="brand" href="./" aria-label="Soma demo"><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(-52 21 21)"/><ellipse rx="17.5" ry="9.5" cx="21" cy="21"/><ellipse rx="9.5" ry="17.5" cx="21" cy="21"/></svg>Soma</a>
+  <span id="session">MRI viewer</span>
+ </div>
+ <nav id="modes" aria-label="View" hidden>
+  <button data-mode="scan"><i data-icon="scan"></i>Scans</button>
+  <button data-mode="volume"><i data-icon="cube"></i>3D</button>
+  <button data-mode="map"><i data-icon="layers"></i>Body map</button>
+  <button data-mode="compare"><i data-icon="compare"></i>Compare</button>
+ </nav>
+ <div class="row" id="startActions"><a href="./"><i data-icon="arrow"></i>Explore demo</a></div>
+ <div class="row" id="sessionActions" hidden>
+  <button id="add" class="solid"><i data-icon="plus"></i>Add study</button>
+  <button id="clear" class="border"><i data-icon="close"></i>Close<span> all</span></button>
+ </div>
+</header>
+<main id="start">
+ <div class="intro">
+  <div class="kicker"><i data-icon="lock"></i>On this device</div>
+  <h1>Open your MRI</h1>
+  <p>Scroll through the original slices, explore a 3D view and compare studies from different dates.</p>
+  <div class="tip"><i data-icon="disc"></i><div><b>Have a CD?</b><p>Choose the entire disc folder. You can also select a ZIP or individual MRI files in DICOM format.</p></div></div>
+  <div class="tip"><i data-icon="lock"></i><div><b>Your files stay here</b><p>Soma reads your scans in this browser. Closing the study clears the session. No account or upload required.</p></div></div>
+ </div>
+ <section class="importBox">
+  <div class="stack" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+  <h2>Drop scans here</h2>
+  <p>Choose files from one person at a time.</p>
+  <div class="row pick"><button class="solid" data-pick="files"><i data-icon="file"></i>Files or ZIP</button><button class="border" data-pick="folder"><i data-icon="folder"></i>Folder</button></div>
+  <p class="error" id="readError" role="alert" hidden></p>
+  <button id="example">Try 3 sample studies <i data-icon="next"></i></button>
+ </section>
+</main>
+<main id="desk" hidden>
+ <section id="workspace">
+  <div id="topTools">
+   <div class="row"><button id="sync" class="border" hidden aria-pressed="false"><i data-icon="link"></i>Link slices</button>
+    <button id="showPlane" class="border" hidden aria-pressed="true"><i data-icon="layers"></i>Slice plane</button>
+    <span id="hint"></span></div>
+   <div class="row"><button id="adjust" class="border"><i data-icon="settings"></i>Adjust</button>
+    <button id="reset" class="border"><i data-icon="reset"></i>Reset</button></div>
+  </div>
+   <div id="panels"></div>
+  <div id="under"><span id="context"></span><span id="numbers"></span></div>
+ </section>
+ <aside>
+  <section id="history">
+   <div class="spread"><h2>Study timeline</h2><small id="count"></small></div>
+   <div class="spread dates"><span id="selected"></span><button id="timelinePlay"><i data-icon="play"></i>Play</button></div>
+   <div id="dateControl"><input id="dates" type="range" min="0" max="1" value="0" aria-label="Study date"><div id="ticks"></div></div>
+   <div id="years"></div>
+   <label id="baseLabel">Compare with <select id="base"></select></label>
+  </section>
+  <div class="error" id="message" role="status" hidden></div>
+  <section id="seriesBox"><div class="spread"><h3>Series</h3><small id="seriesCount"></small></div>
+  <div id="series"></div></section>
+  <section id="pins"><div class="spread"><h3>Saved slices</h3><small>On this device</small></div><div id="bookmarks"></div>
+   <div class="row pinActions"><button class="border" id="readMap">Load map</button><button class="border" id="writeMap">Save map</button></div>
+  </section>
+  <button id="details" hidden></button>
+ </aside>
+</main>
+<template id="atlas">
+ <section id="atlasBox">
+  <div class="atlasTitle"><b>Body map</b><small>Illustrative model · Manual pins</small></div>
+  <canvas tabindex="0" aria-label="Illustrative model. Drag or use left and right arrows to rotate."></canvas>
+  <div class="atlasPins"></div>
+  <button id="turn" class="border">Pause rotation</button>
+ </section>
+</template>
+<template id="pinForm">
+ <div class="pinForm">
+  <small>Choose a region, then tap the image to place an optional pointer.</small>
+  <div class="row"><select aria-label="Body region"></select><input type="text" maxlength="60" aria-label="Custom label" placeholder="Label (optional)" autocomplete="off" spellcheck="false"><button class="solid">Pin slice</button></div>
+ </div>
+</template>
+<footer><span><i data-icon="lock"></i>Local processing</span><button id="about">For exploration only · Limitations <i data-icon="info"></i></button></footer>
+<input id="files" type="file" multiple hidden>
+<input id="pinFile" type="file" accept=".json" hidden>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<dialog id="dialog"><div class="spread"><h2></h2><button aria-label="Close dialog" id="dismiss"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<div id="drop" hidden>Drop MRI files to open</div>
+<template id="pane">
+ <article>
+  <div class="cap">
+   <div class="caption"><strong></strong><span></span></div>
+   <select class="choice" aria-label="Image series"></select>
+  </div>
+  <div class="image"><canvas class="scan" tabindex="0"></canvas>
+   <div class="corner"></div><button class="save" aria-label="Save slice" title="Save slice in this session" data-icon="bookmark"></button>
+   <div class="zoom"><button data-zoom="out" data-icon="minus" aria-label="Zoom out"></button><button data-zoom="fit" title="Fit image" aria-label="Fit image">Fit</button><button data-zoom="in" data-icon="plus" aria-label="Zoom in"></button></div>
+  </div>
+  <div class="transport"><button class="prev" data-icon="arrow" aria-label="Previous slice"></button><input type="range" min="1" step="1" aria-label="Slice"><button class="next" data-icon="next" aria-label="Next slice"></button><span class="num"></span></div>
+ </article>
+</template>
+</body></html>

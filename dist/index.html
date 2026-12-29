@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f6f5f2">
+<title>Soma · Explore your MRI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brandGroup">
+ <button class="brand" data-action="body" aria-label="Soma home"><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(-52 21 21)"/><ellipse rx="17.5" ry="9.5" cx="21" cy="21" transform="rotate(52 21 21)"/><ellipse rx="9.5" ry="17.5" cx="21" cy="21"/></svg>Soma</button>
+ <button class="demo" data-action="info">Synthetic data <i data-icon="info"></i></button></div>
+ <nav class="tabs"><button data-action="body"><i data-icon="cube"></i>Body</button><button data-action="scan"><i data-icon="scan"></i>Scans</button><button data-action="compare"><i data-icon="pair"></i>Compare</button></nav>
+ <a class="primary" href="viewer.html"><i data-icon="layers"></i>Open my MRI</a>
+</header>
+<main>
+ <section class="view">
+  <div id="body">
+   <div id="figure"><div class="floor"></div><canvas id="model" aria-label="Rotate the synthetic 3D mannequin to explore its organs" tabindex="0"></canvas>
+   <div class="levelLine"></div>
+   <div class="levelRail"><input id="level" type="range" min="0" max="200" value="68" aria-label="Head to feet"><div class="grip"><i data-icon="move"></i></div></div>
+   <button class="pin" data-organ="sinus"><b></b><span>Sinus <i data-icon="right"></i></span></button>
+   <button class="pin" data-organ="gall"><b></b><span>Gallbladder <i data-icon="right"></i></span></button>
+   </div>
+   <div class="bodytitle"><h1>Whole-body MRI</h1><p class="stamp"></p></div>
+   <div class="peek"><button data-action="enlarge" aria-label="Open simulated cross-section"><canvas width="512" height="512" id="preview"></canvas><i data-icon="expand"></i></button>
+   <div><span><b id="region">Abdomen</b><small id="count"></small></span><button class="circle" data-action="sweep" aria-label="Play slice sweep"></button></div></div>
+   <div class="rotate"><button data-action="rotate" class="circle" aria-label="Rotate body"><i data-icon="rotate"></i></button><button data-action="reset" class="circle" aria-label="Reset body"><i data-icon="reset"></i></button></div>
+   <p class="tip">Drag to rotate <b>·</b> Slide the handle to scan</p>
+  </div>
+  <div id="images" hidden>
+   <div class="viewbar"><button class="back" data-action="body"><i data-icon="back"></i> Full body</button>
+    <div class="tabs" id="organs"><button data-organ="sinus">Sinus</button><button data-organ="gall">Gallbladder</button></div></div>
+   <div id="panes"></div>
+   <div class="transport"><div class="between"><b id="sliceText"></b><label id="reference" hidden>Compare with <select id="base"><option value="0">2018</option><option value="1">2019</option></select></label><button data-action="origin"><i data-icon="target"></i> Reference slice</button></div>
+   <div class="slider"><button data-action="prev" aria-label="Previous slice"><i data-icon="left"></i></button><input id="slice" type="range" min="-5" max="5" value="0" aria-label="Slice within the example"><button data-action="next" aria-label="Next slice"><i data-icon="right"></i></button></div></div>
+  </div>
+ </section>
+ <aside>
+  <div class="asideHead"><div class="between"><h2>Scan timeline</h2><button class="text" data-action="playYears"><i data-icon="play"></i> Play</button></div>
+  <div class="rail"><div class="line"><i></i><i></i><i></i><input id="years" type="range" min="0" max="2" step="1" value="2" aria-label="Scan year"></div>
+   <div class="years"><button data-year="0">2018</button><button data-year="1">2019</button><button data-year="2">2020</button></div>
+  </div></div>
+  <div id="findings"></div>
+  <div id="detail" hidden></div>
+ </aside>
+</main>
+<footer><span><i data-icon="layers"></i>3 simulated studies</span><button data-action="info">All images and measurements are fictional. <span>For demonstration only.</span></button><span>Illustrative 3D model</span></footer>
+<dialog id="dialog"><div class="between"><strong></strong><button class="circle" data-action="close" aria-label="Close"><i data-icon="close"></i></button></div><div class="contents"></div></dialog>
+</body></html>

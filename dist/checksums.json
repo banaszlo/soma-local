@@ -1,0 +1,16 @@
+{
+  "index.html": "afc8b1b843ee878222307ae8df235160e6c7a9d05cf63aa32ff59a60264cef7b",
+  "viewer.html": "5f3d9253dfb8e90ff69209479fe478070bcb278ef13854c091bcc5666d837918",
+  "viewer.css": "ab73c43885f4ad8e0557806419bdd0d4741b85555c35528b190cdf07640e4592",
+  "style.css": "380c55ce445995fef5ccf7cb097ac222e642bc73ccfd6d642fbaee379702a17c",
+  "mannequin.bin": "0f7f63a8c6bb274522ab2c83cc25990e8a460cc74d5a837168be828574707ae0",
+  "vendor/geist-latin.woff2": "1b5ebfb3a01a97343ac96873e6d59a8cb285c66012b6a1ac509cb2765e995ba8",
+  "vendor/geist-mono-latin.woff2": "b7ac144b394cbd81052d6397ec0c33397977b1d7e9bc095e744e652a378c6fb3",
+  "vendor/LICENSE": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+  "vendor/Geist-OFL.txt": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f",
+  "vendor/reader/dicom-parser.LICENSE.txt": "01323491c1f1f1f8f738fa558e96ab0b07f1ca9ba70c79675e0a4beb41f156c1",
+  "vendor/reader/zip.js.LICENSE.txt": "1b7ebc8d7889ed25491484ab2b102370742ca6c0b26650a0c62cc2269b579b84",
+  "app.js": "7f468f43ac3d3e09d21a2c6516eb1f8c19be4c362193d956d5f8b2a53b772ee3",
+  "viewer.js": "1b25f349294fd979eaa630610db65aeae1efbcdda534077d87a41d7e98b8bd9c",
+  "example.zip": "053cbc4ac611a056d2932322c802342213363a037da798a832bab29e8bee34d0"
+}

@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@zip.js/zip.js":"2.8.11","dicom-parser":"1.8.21","esbuild":"0.28.1"}}
