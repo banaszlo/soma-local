@@ -1,6 +1,6 @@
 # Project status and credits
 
-This private review copy is intended for personal, non-commercial exploration. No open-source licence has been chosen for the original Soma code or artwork. A public release would need a separate licensing decision. The following dependencies retain their own terms.
+Soma is intended for personal, non-commercial exploration. No open-source licence has been chosen for the original Soma code or artwork. The following dependencies retain their own terms.
 
 | Component | Purpose | Notices |
 | --- | --- | --- |
